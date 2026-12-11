@@ -128,7 +128,7 @@ def main():
     parser.add_argument('--seeds', nargs='+', type=int, choices=(1, 2, 3), default=[1, 2, 3])
     parser.add_argument('--sd', nargs='+', type=int, choices=(2, 4, 6, 8, 10), default=[2, 4, 6, 8, 10])
     parser.add_argument('--rho', nargs='+', type=float, choices=tuple(COLORS), default=list(COLORS))
-    parser.add_argument('--input-root', type=Path, default=PIPELINE / 'outputs')
+    parser.add_argument('--input-root', type=Path, default=PIPELINE / 'outputs' / 'polycrystal_models')
     parser.add_argument('--output-dir', type=Path, default=PIPELINE / 'results' / 'figures')
     parser.add_argument('--dpi', type=int, default=200)
     args = parser.parse_args()

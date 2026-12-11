@@ -12,7 +12,7 @@ addParameter(p,'Degrees',[5 15 25]);
 addParameter(p,'Textures',{'cube','goss','brass','copper','s'});
 addParameter(p,'SamplesPerSeed',1);
 addParameter(p,'VariantSampling','balanced');
-addParameter(p,'OutputDir',fullfile(root,'inputs','orientation_diamond'));
+addParameter(p,'OutputDir',fullfile(root,'inputs','diamond_models','orientation'));
 addParameter(p,'MTEXDir',fullfile(root,'src','mtex-5.11.1'));
 addParameter(p,'Overwrite',true);
 addParameter(p,'BackupDir','');

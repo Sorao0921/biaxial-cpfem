@@ -9,7 +9,7 @@ sys.path.insert(0,str(Path.cwd()))
 import pandas as pd
 from concurrent.futures import ProcessPoolExecutor,as_completed
 from src.dashboard.catalog import scan_outputs
-from src.config.pipeline_paths import OUTPUTS_DIR,PROJECT_ROOT,build_spatial_model_dir,build_post_directories
+from src.config.pipeline_paths import POLYCRYSTAL_INPUTS_DIR, OUTPUTS_DIR,build_spatial_model_dir,build_post_directories
 ROOT=Path('tmp/pdfs/dq_examples');ROOT.mkdir(parents=True,exist_ok=True)
 OUT=Path('output/pdf/dq_examples_state02')
 
@@ -20,7 +20,7 @@ def work(r):
     path=ROOT/(key+'.pkl')
     if path.exists():return pickle.loads(path.read_bytes())['rows']
     model=build_spatial_model_dir(r.seed)
-    orientation=PROJECT_ROOT/'inputs/orientation'/f'texture_seed{r.seed}'/f'{r.texture}_sigma{r.sd}_seed{r.seed}.csv'
+    orientation=POLYCRYSTAL_INPUTS_DIR / "orientation"/f'texture_seed{r.seed}'/f'{r.texture}_sigma{r.sd}_seed{r.seed}.csv'
     prediction=predict_dq(orientation,model,r.rho)
     ref=_read_height(r.path)
     eps=pd.read_csv(build_post_directories(r.rho,r.seed).equivalent_strain_csv).eps_eq.iloc[1]

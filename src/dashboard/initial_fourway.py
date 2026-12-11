@@ -6,7 +6,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from src.config.pipeline_paths import PROJECT_ROOT,OUTPUTS_DIR,build_spatial_model_dir
+from src.config.pipeline_paths import POLYCRYSTAL_INPUTS_DIR, OUTPUTS_DIR,build_spatial_model_dir
 from src.dashboard.catalog import scan_outputs,filter_records
 from src.dashboard.initial_prediction import coordinate_height_figure
 from src.mapping.plot_style import HEIGHT_RANGE
@@ -77,7 +77,7 @@ def render_fourway_prediction():
         st.caption('係数は未同定の近似条件です。0.75の保持率はこれまでの結果を見て設定したため、現在の比較は探索的な検証として扱います。CPFEMに合わせた自動最適化・振幅合わせは行いません。')
     st.caption('左から：A Kのみ／B D・Q指標／C 3D平衡／CPFEM参照。3予測が完了した後にだけstate13高さを読み込みます。CPFEMは実験実測ではなく比較用の解析結果です。')
     model=build_spatial_model_dir(int(row.seed))
-    orientation=PROJECT_ROOT/'inputs/orientation'/f'texture_seed{row.seed}'/f'{row.texture}_sigma{row.sd}_seed{row.seed}.csv'
+    orientation=POLYCRYSTAL_INPUTS_DIR / "orientation"/f'texture_seed{row.seed}'/f'{row.texture}_sigma{row.sd}_seed{row.seed}.csv'
     try:
         with st.spinner('初期組織から3モデルを計算しています（初回は3Dメッシュを組み立てます）…'):
             prediction=predict_three_models(orientation,model,rho=float(row.rho),m=float(m),strain=float(strain),heterogeneity=float(eta),coupling=float(coupling),q_coupling=float(gamma),poisson=float(poisson))

@@ -8,7 +8,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from src.config.pipeline_paths import OUTPUTS_DIR, PROJECT_ROOT, build_spatial_model_dir
+from src.config.pipeline_paths import POLYCRYSTAL_INPUTS_DIR, OUTPUTS_DIR, build_spatial_model_dir
 from src.dashboard.catalog import filter_records, scan_outputs
 from src.dashboard.initial_prediction import (
     coordinate_height_figure,
@@ -105,8 +105,7 @@ def render_valley_onset():
     row = cases.iloc[0]
     model = build_spatial_model_dir(int(row.seed))
     orientation = (
-        PROJECT_ROOT
-        / "inputs/orientation"
+        POLYCRYSTAL_INPUTS_DIR / "orientation"
         / f"texture_seed{row.seed}"
         / f"{row.texture}_sigma{row.sd}_seed{row.seed}.csv"
     )

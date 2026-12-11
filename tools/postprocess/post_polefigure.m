@@ -25,7 +25,7 @@ seed = 1;
 % |- tools/
 % |  |- postprocess/
 % |     |- post_polefigure.m
-% |- outputs/
+% |- outputs/polycrystal_models/
 %    |- rho_{*}/
 %       |- rho_{*}_seed{*}/
 %          |- angles/
@@ -34,7 +34,7 @@ seed = 1;
 % The path is resolved from this script location, not from the current folder.
 SCRIPT_DIR = fileparts(mfilename('fullpath'));
 PIPELINE_DIR = fileparts(fileparts(SCRIPT_DIR));
-DATA_DIR = fullfile(PIPELINE_DIR, 'outputs');
+DATA_DIR = fullfile(PIPELINE_DIR, 'outputs', 'polycrystal_models');
 ANGLE_DIR = fullfile(DATA_DIR, rho_dir_name(rho), [rho_dir_name(rho) '_' seed_dir_name(seed)], 'angles');
 
 INPUT_ROOT_DIR = fullfile(ANGLE_DIR, 'id_set');

@@ -18,7 +18,7 @@ seed_offset = 4;          % seed set number
 %%
 
 % Output folders
-ORI_DIR = fullfile(pwd, '..', '..', 'inputs', 'orientation');
+ORI_DIR = fullfile(fileparts(mfilename('fullpath')), '..', '..', 'inputs', 'polycrystal_models', 'orientation');
 csv_dir = fullfile(ORI_DIR, ['texture_' seed_category]);
 png_dir = fullfile(ORI_DIR, ['polefigure_' seed_category]);
 if ~exist(csv_dir, 'dir'); mkdir(csv_dir); end

@@ -6,7 +6,7 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 import pandas as pd
-from src.config.pipeline_paths import PROJECT_ROOT,OUTPUTS_DIR,SPATIAL_MODELS_DIR,PREDICTIONS_DIR
+from src.config.pipeline_paths import POLYCRYSTAL_INPUTS_DIR, OUTPUTS_DIR,SPATIAL_MODELS_DIR,PREDICTIONS_DIR
 from src.dashboard.catalog import scan_outputs,filter_records
 from src.postprocess.case_data import _read_height
 from src.theme2.valley_onset import predict_onset_models,evaluate_onset,MODEL_NAMES,LABELS,property_table
@@ -29,7 +29,7 @@ def main(argv=None):
         case=f'rho_{r.rho:g}_{r.texture}_sd{r.sd}_seed{r.seed}_state02'
         try:
             mesh=SPATIAL_MODELS_DIR/f'seed{r.seed}'
-            orientation=PROJECT_ROOT/'inputs/orientation'/f'texture_seed{r.seed}'/f'{r.texture}_sigma{r.sd}_seed{r.seed}.csv'
+            orientation=POLYCRYSTAL_INPUTS_DIR / "orientation"/f'texture_seed{r.seed}'/f'{r.texture}_sigma{r.sd}_seed{r.seed}.csv'
             prediction=predict_onset_models(orientation,mesh,rho=r.rho,m=args.m,strain=args.strain)
             target=args.output_dir/case/prediction['config_id'];target.mkdir(parents=True,exist_ok=True)
             property_table().to_csv(target/'properties.csv',index=False,encoding='utf-8-sig')

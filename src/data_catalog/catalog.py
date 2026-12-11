@@ -351,7 +351,7 @@ def classify(relative_path: Path) -> Classification:
             "accumulated_shear_strain",
             20,
         )
-    if value.startswith("inputs/orientation/") and suffix == ".csv":
+    if value.startswith("inputs/polycrystal_models/orientation/") and suffix == ".csv":
         return Classification(
             "inputs",
             "initial_orientation",
@@ -457,7 +457,7 @@ def iter_files(root: Path) -> Iterator[Path]:
     for directory, dirnames, filenames in (entry for tree in trees for entry in os.walk(tree, onerror=fail)):
         if Path(directory) == root:
             dirnames[:] = [d for d in dirnames if d != "results"]
-        if Path(directory) == outputs:
+        if Path(directory) in (outputs, outputs / "polycrystal_models", outputs / "diamond_models"):
             dirnames[:] = [d for d in dirnames if d not in {"predictions", "graph_spectra"}]
         dirnames[:] = [
             name

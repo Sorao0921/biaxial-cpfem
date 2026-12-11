@@ -5,8 +5,8 @@ TEXTURES = ['cube', 'goss', 'brass', 'copper', 's']
 SAMPLES_PER_SEED = 1
 VARIANT_SAMPLING = 'balanced'
 
-from src.config.pipeline_paths import INPUTS_DIR, MODELS_DIR
-ORIENTATION_DIR = INPUTS_DIR / 'orientation_diamond'
-PARTSMAT_DIR = INPUTS_DIR / 'partsmat_diamond'
-KEYWORDS_DIR = INPUTS_DIR / 'keywords_diamond'
-OUTPUT_DIR = MODELS_DIR / 'diamond_models'
+from src.config.pipeline_paths import DIAMOND_INPUTS_DIR, DIAMOND_MODELS_DIR
+ORIENTATION_DIR = DIAMOND_INPUTS_DIR / 'orientation'
+PARTSMAT_DIR = DIAMOND_INPUTS_DIR / 'partsmat'
+KEYWORDS_DIR = DIAMOND_INPUTS_DIR / 'keywords'
+OUTPUT_DIR = DIAMOND_MODELS_DIR

@@ -9,7 +9,7 @@ import matplotlib.pyplot as plt
 from matplotlib.backends.backend_pdf import PdfPages
 import numpy as np
 import pandas as pd
-from src.config.pipeline_paths import PROJECT_ROOT,OUTPUTS_DIR,SPATIAL_MODELS_DIR
+from src.config.pipeline_paths import POLYCRYSTAL_INPUTS_DIR, PROJECT_ROOT,OUTPUTS_DIR,SPATIAL_MODELS_DIR
 from src.dashboard.catalog import scan_outputs,filter_records
 from src.theme2.initial_fourway import MODEL_NAMES,predict_three_models,evaluate_three_models
 from src.postprocess.case_data import _read_height
@@ -83,7 +83,7 @@ def main(argv=None):
                     rows=pd.read_csv(metrics_path)
                 else:
                     mesh=SPATIAL_MODELS_DIR/f'seed{r.seed}'
-                    orientation=PROJECT_ROOT/'inputs/orientation'/f'texture_seed{r.seed}'/f'{r.texture}_sigma{r.sd}_seed{r.seed}.csv'
+                    orientation=POLYCRYSTAL_INPUTS_DIR / "orientation"/f'texture_seed{r.seed}'/f'{r.texture}_sigma{r.sd}_seed{r.seed}.csv'
                     # Prediction is complete before opening the reference height.
                     prediction=predict_three_models(orientation,mesh,rho=r.rho)
                     configuration=prediction['configuration']

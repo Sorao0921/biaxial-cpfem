@@ -10,7 +10,7 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 from src.config.case_selection import CATALOG_SD_LEVELS
-from src.config.pipeline_paths import OUTPUTS_DIR, PROJECT_ROOT, build_spatial_model_dir, build_post_directories
+from src.config.pipeline_paths import POLYCRYSTAL_INPUTS_DIR, OUTPUTS_DIR, build_spatial_model_dir, build_post_directories
 from src.dashboard.catalog import scan_outputs, filter_records
 from src.dashboard.height_bands import attach_equivalent_strain
 from src.mapping.plot_style import HEIGHT_SCALE
@@ -142,7 +142,7 @@ def signature(paths, orientation, mesh):
 @st.cache_data(show_spinner=False,max_entries=256)
 def calculate_case(rho,seed,texture,sd,sources,stamp,version=VERSION):
     mesh=build_spatial_model_dir(int(seed))
-    orientation=PROJECT_ROOT/'inputs/orientation'/f'texture_seed{seed}'/f'{texture}_sigma{sd}_seed{seed}.csv'
+    orientation=POLYCRYSTAL_INPUTS_DIR / "orientation"/f'texture_seed{seed}'/f'{texture}_sigma{sd}_seed{seed}.csv'
     prediction=predict_dq(orientation,mesh,rho)
     heights={state:_read_height(Path(path)) for state,path in sources}
     result=track_dq(prediction,heights,mesh)
@@ -154,7 +154,7 @@ def calculate_case(rho,seed,texture,sd,sources,stamp,version=VERSION):
 
 def run_case(rho,key,paths,end):
     seed,texture,sd=key;mesh=build_spatial_model_dir(int(seed))
-    orientation=PROJECT_ROOT/'inputs/orientation'/f'texture_seed{seed}'/f'{texture}_sigma{sd}_seed{seed}.csv'
+    orientation=POLYCRYSTAL_INPUTS_DIR / "orientation"/f'texture_seed{seed}'/f'{texture}_sigma{sd}_seed{seed}.csv'
     if end>END_STATE:raise ValueError('評価終了はstate12です。')
     missing=[s for s in range(2,end+1) if s not in paths]
     if missing:raise ValueError(f'state02〜{end:02d}のデータが不足しています: {missing}')

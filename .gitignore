@@ -90,14 +90,12 @@ coverage.xml
 
 # Preserve the pre-cleanup ignore policy inside inputs/.
 !/inputs/
-!/inputs/keywords/
-!/inputs/keywords/consts/
-!/inputs/keywords/consts/*.k
+!/inputs/polycrystal_models/keywords/
+!/inputs/polycrystal_models/keywords/consts/
+!/inputs/polycrystal_models/keywords/consts/*.k
 /inputs/**/*.csv
 /inputs/**/*.txt
 /inputs/**/*.xml
 
-# Generated MTEX batch record; kept locally with orientation CSVs.
-/inputs/orientation/diamond/generation_manifest.mat
-
-/inputs/orientation_diamond/generation_manifest.mat
+# Generated MTEX batch record
+/inputs/diamond_models/orientation/generation_manifest.mat

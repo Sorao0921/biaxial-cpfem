@@ -64,7 +64,7 @@ def _counts(path, signature):
 
 
 def mesh_counts(seed, root=PROJECT_ROOT):
-    path = Path(root) / f"inputs/keywords/consts/partset_seed{seed}.k"
+    path = Path(root) / f"inputs/polycrystal_models/keywords/consts/partset_seed{seed}.k"
     return _counts(str(path), digest(path))
 
 
@@ -131,7 +131,7 @@ def input_signature(record, root=PROJECT_ROOT):
             Path(solver.__file__).read_bytes() + Path(__file__).read_bytes()
         ).hexdigest(),
         "mesh_sha256": digest(
-            Path(root) / f"inputs/keywords/consts/partset_seed{record.seed}.k"
+            Path(root) / f"inputs/polycrystal_models/keywords/consts/partset_seed{record.seed}.k"
         )
         if record.state == 1
         else "",
@@ -229,15 +229,15 @@ def source_records(root=PROJECT_ROOT):
     root = Path(root)
     records = [
         r
-        for r in scan_outputs(root / "outputs")
+        for r in scan_outputs(root / "outputs/polycrystal_models")
         if r.kind == "orientation" and r.state > 1
     ]
     rhos = sorted(
         float(p.name.removeprefix("rho_"))
-        for p in (root / "outputs").glob("rho_*")
+        for p in (root / "outputs/polycrystal_models").glob("rho_*")
         if p.is_dir()
     )
-    for path in sorted((root / "inputs/orientation").glob("texture_seed*/*.csv")):
+    for path in sorted((root / "inputs/polycrystal_models/orientation").glob("texture_seed*/*.csv")):
         match = re.fullmatch(r"(\w+)_sigma(\d+)_seed(\d+)", path.stem)
         if match is None:
             raise ValueError(f"Unrecognized orientation filename: {path}")
@@ -289,7 +289,7 @@ def main(argv=None, *, default_states=None):
         if i % 500 == 0:
             print(f"{i}/{len(records)} completed", flush=True)
     print(
-        f"Completed {len(records)} files under outputs/rho_*/rho_*_seed*/angles/taylor_factor",
+        f"Completed {len(records)} files under outputs/polycrystal_models/rho_*/rho_*_seed*/angles/taylor_factor",
         flush=True,
     )
 

@@ -2,7 +2,7 @@
 import argparse,json
 from pathlib import Path
 import pandas as pd
-from src.config.pipeline_paths import PROJECT_ROOT,OUTPUTS_DIR,SPATIAL_MODELS_DIR
+from src.config.pipeline_paths import POLYCRYSTAL_INPUTS_DIR, PROJECT_ROOT,OUTPUTS_DIR,SPATIAL_MODELS_DIR
 from src.dashboard.catalog import scan_outputs,filter_records
 from src.postprocess.case_data import _read_height
 from src.theme2.valley_onset import predict_onset_models,evaluate_onset
@@ -19,7 +19,7 @@ def main(argv=None):
     records=[r for r in records if r.state>=2]
     if not any(r.state==2 for r in records):raise SystemExit('No state02 baseline')
     mesh=SPATIAL_MODELS_DIR/f'seed{args.seed}'
-    orientation=PROJECT_ROOT/'inputs/orientation'/f'texture_seed{args.seed}'/f'{args.texture}_sigma{args.sd}_seed{args.seed}.csv'
+    orientation=POLYCRYSTAL_INPUTS_DIR / "orientation"/f'texture_seed{args.seed}'/f'{args.texture}_sigma{args.sd}_seed{args.seed}.csv'
     prediction=predict_onset_models(orientation,mesh,rho=args.rho)
     # All initial predictions and Delta M exist before any reference is opened.
     heights={r.state:_read_height(r.path) for r in records}

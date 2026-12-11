@@ -6,7 +6,7 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 import pandas as pd
 from tqdm import tqdm
-from src.config.pipeline_paths import PROJECT_ROOT,OUTPUTS_DIR,SPATIAL_MODELS_DIR,PREDICTIONS_DIR
+from src.config.pipeline_paths import POLYCRYSTAL_INPUTS_DIR, OUTPUTS_DIR,SPATIAL_MODELS_DIR,PREDICTIONS_DIR
 from src.dashboard.catalog import scan_outputs,filter_records
 from src.dashboard.initial_fourway import comparison_figures,figures_png
 from src.postprocess.case_data import _read_height
@@ -16,7 +16,7 @@ from src.theme2.initial_fourway import predict_three_models,evaluate_three_model
 def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--outputs',type=Path,default=OUTPUTS_DIR)
-    parser.add_argument('--orientations',type=Path,default=PROJECT_ROOT/'inputs/orientation')
+    parser.add_argument('--orientations',type=Path,default=POLYCRYSTAL_INPUTS_DIR / "orientation")
     parser.add_argument('--spatial-models',type=Path,default=SPATIAL_MODELS_DIR)
     parser.add_argument('--output-dir',type=Path,default=PREDICTIONS_DIR/'initial_fourway_state13')
     parser.add_argument('--rho',type=float);parser.add_argument('--seed',type=int);parser.add_argument('--texture');parser.add_argument('--sd',type=int)

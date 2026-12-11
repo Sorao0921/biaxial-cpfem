@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from tqdm.auto import tqdm
-from src.config.pipeline_paths import PROJECT_ROOT,OUTPUTS_DIR,SPATIAL_MODELS_DIR,PREDICTIONS_DIR
+from src.config.pipeline_paths import POLYCRYSTAL_INPUTS_DIR, OUTPUTS_DIR,SPATIAL_MODELS_DIR,PREDICTIONS_DIR
 from src.dashboard.catalog import scan_outputs,filter_records
 from src.theme2.neighbor_height import predict_from_initial,evaluate_coordinates,DEFAULT_BLEND
 from src.postprocess.case_data import _read_height
@@ -24,7 +24,7 @@ def save_prediction(prediction,directory):
 def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--outputs',type=Path,default=OUTPUTS_DIR)
-    parser.add_argument('--orientations',type=Path,default=PROJECT_ROOT/'inputs/orientation')
+    parser.add_argument('--orientations',type=Path,default=POLYCRYSTAL_INPUTS_DIR / "orientation")
     parser.add_argument('--spatial-models',type=Path,default=SPATIAL_MODELS_DIR)
     parser.add_argument('--output-dir',type=Path,default=PREDICTIONS_DIR/'neighbor_height_state13')
     parser.add_argument('--rho',type=float);parser.add_argument('--seed',type=int)

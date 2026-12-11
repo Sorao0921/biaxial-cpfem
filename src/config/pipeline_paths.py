@@ -6,7 +6,15 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 INPUTS_DIR = PROJECT_ROOT / "inputs"
 MODELS_DIR = PROJECT_ROOT / "models"
-OUTPUTS_DIR = PROJECT_ROOT / "outputs"
+POLYCRYSTAL_MODELS_DIR = MODELS_DIR / "polycrystal_models"
+DIAMOND_MODELS_DIR = MODELS_DIR / "diamond_models"
+OUTPUTS_ROOT = PROJECT_ROOT / "outputs"
+POLYCRYSTAL_INPUTS_DIR = INPUTS_DIR / POLYCRYSTAL_MODELS_DIR.name
+DIAMOND_INPUTS_DIR = INPUTS_DIR / DIAMOND_MODELS_DIR.name
+POLYCRYSTAL_OUTPUTS_DIR = OUTPUTS_ROOT / POLYCRYSTAL_MODELS_DIR.name
+DIAMOND_OUTPUTS_DIR = OUTPUTS_ROOT / DIAMOND_MODELS_DIR.name
+# Existing analysis and dashboard callers expect a directory containing rho_*.
+OUTPUTS_DIR = POLYCRYSTAL_OUTPUTS_DIR
 DATABASE_DIR = PROJECT_ROOT / "database"
 ANALYSIS_DATABASE = DATABASE_DIR / "catalog/analysis.db"
 SPATIAL_MODELS_DIR = DATABASE_DIR / "spatial_model"
@@ -79,9 +87,9 @@ def build_pre_directories(
 
     rho_name = rho_dir_name(rho)
 
-    keyword_dir = INPUTS_DIR / "keywords"
-    orientation_dir = INPUTS_DIR / "orientation"
-    partsmat_root_dir = INPUTS_DIR / "partsmat"
+    keyword_dir = POLYCRYSTAL_INPUTS_DIR / "keywords"
+    orientation_dir = POLYCRYSTAL_INPUTS_DIR / "orientation"
+    partsmat_root_dir = POLYCRYSTAL_INPUTS_DIR / "partsmat"
 
     consts_dir = keyword_dir / "consts"
     rho_keyword_dir = keyword_dir / f"keyword_{rho_name}"
@@ -101,7 +109,7 @@ def build_pre_directories(
     orientation_csv_dir = orientation_dir / f"texture_seed{seed}"
     partsmat_dir = partsmat_root_dir / f"partsmat_seed{seed}"
 
-    pre_model_dir = MODELS_DIR / rho_name / f"{rho_name}_seed{seed}"
+    pre_model_dir = POLYCRYSTAL_MODELS_DIR / rho_name / f"{rho_name}_seed{seed}"
 
     keywordset = pre_model_dir / f"keywordset_seed{seed}.k"
     merged_dir = pre_model_dir / f"merged_seed{seed}"
@@ -159,7 +167,7 @@ def build_post_directories(
 
 def build_mapping_directories(seed: int) -> MappingDirectories:
     """Build paths for the solver-independent spatial model and its plots."""
-    input_keyword = INPUTS_DIR / "keywords" / "consts" / f"partset_seed{seed}.k"
+    input_keyword = POLYCRYSTAL_INPUTS_DIR / "keywords" / "consts" / f"partset_seed{seed}.k"
     spatial_model_dir = build_spatial_model_dir(seed)
 
     return MappingDirectories(

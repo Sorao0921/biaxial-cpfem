@@ -5,7 +5,7 @@ import hashlib
 import json
 import numpy as np
 import pandas as pd
-from src.config.pipeline_paths import OUTPUTS_DIR
+from src.config.pipeline_paths import OUTPUTS_DIR, POLYCRYSTAL_INPUTS_DIR
 from src.crystal_plasticity.slip_activity import LEGACY_FCC_DIRECTIONS, z_slip_activity
 
 SLIP_COLUMNS = [f"accumulated_shear_strain_slip{i:02d}" for i in range(1, 13)]
@@ -98,7 +98,7 @@ def ensure_activity(record, destination=OUTPUTS_DIR, *, force=False):
     macro = base / "eps_equivalent.csv"
     start, end = macro_interval(macro, record.state)
     # Optional persistent model-specific ordering; no per-plot upload/confirmation.
-    direction_path = Path(destination).parent / "inputs" / "slip_directions.csv"
+    direction_path = POLYCRYSTAL_INPUTS_DIR / "slip_directions.csv"
     directions = LEGACY_FCC_DIRECTIONS
     sources = [previous, current, angles, macro, Path(__file__), Path(__file__).with_name("slip_activity.py"),
                Path(__file__).with_name("taylor_factor.py")]
@@ -113,7 +113,7 @@ def ensure_activity(record, destination=OUTPUTS_DIR, *, force=False):
         directions = directions / lengths[:, None]
         sources.append(direction_path)
     signature = {"sources": {str(p.resolve()): hashlib.sha256(p.read_bytes()).hexdigest() for p in sources},
-                 "direction_order": "inputs/slip_directions.csv" if direction_path.exists() else "dyn21umats_0710.F m(:,1:12)",
+                 "direction_order": "inputs/polycrystal_models/slip_directions.csv" if direction_path.exists() else "dyn21umats_0710.F m(:,1:12)",
                  "orientation_state": record.state - 1}
     metadata = out.with_suffix(".json")
     if not force and out.exists() and metadata.exists():

@@ -11,7 +11,7 @@ import pandas as pd
 from matplotlib.collections import PolyCollection
 from matplotlib.colors import Normalize
 
-from src.config.pipeline_paths import PROJECT_ROOT, OUTPUTS_DIR, build_spatial_model_dir
+from src.config.pipeline_paths import POLYCRYSTAL_INPUTS_DIR, OUTPUTS_DIR, build_spatial_model_dir
 from src.dashboard.catalog import scan_outputs, filter_records
 from src.theme1.initial_taylor_prediction import optimal_activity
 from src.crystal_plasticity.stress_response import initial_stress_response, initial_grain_volumes
@@ -234,7 +234,7 @@ def render_initial_prediction():
         st.caption('従来Kモデルは活動差で谷の駆動源を作り、共有粒界長／初期粒重心間距離による結合で周囲へ沈み込みを伝えます。低K抵抗を有効にすると、初期の正K面積平均に比べKが小さい粒ほど伝達を弱めます。Kを剛性と同一視するものではありません。平均板厚は指定ひずみから固定し、振幅合わせはしません。これは力学平衡を解くCPモデルではありません。')
     st.caption('予測入力は初期方位・初期メッシュ・指定負荷だけです。応力比βは、初期Sachsモデルの体積平均ひずみ比が指定rhoと一致するよう自動計算します。変形中の応力・すべり・方位履歴は使いません。')
     try:
-        orientation=PROJECT_ROOT/'inputs/orientation'/f'texture_seed{row.seed}'/f'{row.texture}_sigma{row.sd}_seed{row.seed}.csv'
+        orientation=POLYCRYSTAL_INPUTS_DIR / "orientation"/f'texture_seed{row.seed}'/f'{row.texture}_sigma{row.sd}_seed{row.seed}.csv'
         model=build_spatial_model_dir(int(row.seed))
         # Full prediction is complete before observed coordinates are read.
         prediction=predict_from_initial(orientation,model,rho=float(row.rho),beta=None,m=float(sensitivity),

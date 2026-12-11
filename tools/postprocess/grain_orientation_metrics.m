@@ -20,7 +20,7 @@ SKIP_EXISTING = true;
 %% Paths and symmetry
 SCRIPT_DIR = fileparts(mfilename('fullpath'));
 PIPELINE_DIR = fileparts(fileparts(SCRIPT_DIR));
-ANGLE_DIR = fullfile(PIPELINE_DIR, 'outputs', rho_dir_name(rho), ...
+ANGLE_DIR = fullfile(PIPELINE_DIR, 'outputs', 'polycrystal_models', rho_dir_name(rho), ...
     [rho_dir_name(rho) '_' sprintf('seed%d', seed)], 'angles');
 INPUT_ROOT_DIR = fullfile(ANGLE_DIR, 'id_set');
 OUTPUT_ROOT_DIR = fullfile(ANGLE_DIR, 'grain_orientation_metrics');

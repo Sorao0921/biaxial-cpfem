@@ -152,7 +152,7 @@ m=0.05、指定相当対数ひずみ=0.1、粒間結合lambda=1、面内配合al
 - source_manifest.csv: 入力・実測の元ファイルとSHA256。
 
 プロジェクトPython環境で、保存したsrcとtoolsをプロジェクトルートに置いて実行：
-python -m tools.theme2.predict_neighbor_height --outputs <解析出力ルート> --orientations <initial_inputs/inputs/orientation> --spatial-models <initial_inputs/spatial_model> --output-dir <再計算先>
+python -m tools.theme2.predict_neighbor_height --outputs <解析出力ルート> --orientations <initial_inputs/inputs/polycrystal_models/orientation> --spatial-models <initial_inputs/spatial_model> --output-dir <再計算先>
 python -m tools.theme2.build_all_case_atlas --root <再計算先の親>
 図の再作成にはdata/evaluation.csvのdirectoryとheight_sourceを展開先に合わせる。数値比較は各caseのactual_coordinates_state13.csvとevaluation_predicted_coordinates.csvから独立に再計算可能。元のd3plotや変形履歴は同梱していない。予測は変形履歴を必要としない。
 

@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from tqdm.auto import tqdm
-from src.config.pipeline_paths import PROJECT_ROOT, OUTPUTS_DIR, SPATIAL_MODELS_DIR, PREDICTIONS_DIR
+from src.config.pipeline_paths import POLYCRYSTAL_INPUTS_DIR, OUTPUTS_DIR, SPATIAL_MODELS_DIR, PREDICTIONS_DIR
 from src.dashboard.catalog import scan_outputs,filter_records
 from src.theme1.initial_taylor_prediction import (
     optimal_activity,surface_geometry,surface_boundary_weights,grain_response,pearson,spearman)
@@ -16,7 +16,7 @@ from src.theme2.initial_height import predict_grain_height,reconstruct_nodes,nor
 def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--outputs',type=Path,default=OUTPUTS_DIR)
-    p.add_argument('--orientations',type=Path,default=PROJECT_ROOT/'inputs/orientation')
+    p.add_argument('--orientations',type=Path,default=POLYCRYSTAL_INPUTS_DIR / "orientation")
     p.add_argument('--spatial-models',type=Path,default=SPATIAL_MODELS_DIR)
     p.add_argument('--output-dir',type=Path,default=PREDICTIONS_DIR/'initial_height_state13')
     p.add_argument('--strain',type=float,default=.1,help='PRESCRIBED equivalent logarithmic strain; not read from simulated results')

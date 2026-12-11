@@ -2,7 +2,7 @@
 # Keep local files; version only source, documentation, and base configuration.
 /models/
 /outputs_local_backup/
-/outputs/
+/outputs
 /results/
 /database/
 /tmp/

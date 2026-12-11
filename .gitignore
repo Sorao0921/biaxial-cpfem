@@ -1,10 +1,11 @@
 # Generated simulation models, analysis data, catalogs, and exports.
 # Keep local files; version only source, documentation, and base configuration.
 /models/
+/outputs_local_backup/
 /outputs/
 /results/
 /database/
-
+/tmp/
 # Solver decks (inputs rules below retain their previous behavior).
 *.k
 

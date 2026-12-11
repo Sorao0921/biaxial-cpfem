@@ -85,9 +85,15 @@ st.caption("高さ・GOS・結晶粒回転・累積せん断ひずみ・各state
 
 mode = st.radio(
     "比較方法",
-    ["パラメータを変えて同じ指標を比較", "同じモデルで複数指標を比較", "高さの帯域比較", "谷形成起点の因子比較", "D＋Q：起点の追加捕捉"],
+    ["集計データ", "パラメータを変えて同じ指標を比較", "同じモデルで複数指標を比較", "高さの帯域比較", "谷形成起点の因子比較", "D＋Q：起点の追加捕捉"],
     horizontal=True,
 )
+
+if mode == "集計データ":
+    from src.dashboard.summaries import render
+
+    render()
+    st.stop()
 
 if mode == "D＋Q：起点の追加捕捉":
     from src.dashboard.dq_origins import render_dq_origins

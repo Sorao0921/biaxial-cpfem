@@ -17,7 +17,7 @@ def test_top_level_directories_share_project_root() -> None:
     assert MODELS_DIR == PROJECT_ROOT / "models"
     assert OUTPUTS_DIR == PROJECT_ROOT / "outputs"
     assert DATABASE_DIR == PROJECT_ROOT / "database"
-    assert ANALYSIS_DATABASE == DATABASE_DIR / "analysis.db"
+    assert ANALYSIS_DATABASE == DATABASE_DIR / "catalog/analysis.db"
     assert SPATIAL_MODELS_DIR == DATABASE_DIR / "spatial_model"
 
 

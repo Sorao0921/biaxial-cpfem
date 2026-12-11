@@ -36,7 +36,7 @@ M0、Az の上下限・中点、Rz中点を各応答と比較する。同一ケ�
 
 ## 出力
 
-保存先：`database/theme1/initial_taylor_state13/`
+保存先：`outputs/predictions/initial_taylor_state13/`
 
 - `spearman_by_case.csv`：ケース・指標・応答ごとの相関とサンプル数。
 - `failed_cases.csv`：欠損・不整合ケース。失敗がある実行は終了コード1。

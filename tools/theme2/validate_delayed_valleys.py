@@ -13,7 +13,7 @@ def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--rho',type=float,required=True);p.add_argument('--seed',type=int,required=True)
     p.add_argument('--texture',required=True);p.add_argument('--sd',type=int,required=True)
-    p.add_argument('--output-dir',type=Path,default=PROJECT_ROOT/'output/reports/delayed_valleys')
+    p.add_argument('--output-dir',type=Path,default=PROJECT_ROOT/'results/reports/delayed_valleys')
     args=p.parse_args(argv)
     records=filter_records(scan_outputs(OUTPUTS_DIR),kind='height',rho=args.rho,seed=args.seed,texture=args.texture,sd=args.sd)
     records=[r for r in records if r.state>=2]

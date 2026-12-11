@@ -6,7 +6,7 @@ from pathlib import Path
 
 from tqdm.auto import tqdm
 
-from src.config.pipeline_paths import OUTPUTS_DIR, SPATIAL_MODELS_DIR, THEME1_DIR
+from src.config.pipeline_paths import OUTPUTS_DIR, SPATIAL_MODELS_DIR, RESULTS_DIR
 from src.dashboard.catalog import scan_outputs
 from src.postprocess.case_data import complete_cases
 from src.theme1.contribution import estimate_contributions
@@ -21,7 +21,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--output-dir",
         type=Path,
-        default=THEME1_DIR / "contributions",
+        default=RESULTS_DIR / "contributions",
     )
     parser.add_argument("--rho", type=float)
     parser.add_argument("--seed", type=int)

@@ -1,6 +1,6 @@
 # Research data catalog
 
-`database/analysis.db` is the searchable catalog for the pipeline's research data.
+`database/catalog/analysis.db` is the searchable catalog for the pipeline's research data.
 It stores file metadata and case relationships; it does not copy or modify the
 large simulation outputs.
 
@@ -31,7 +31,7 @@ seed-specific spatial model.
 Run from the repository root:
 
 ```bash
-python -m src.data_catalog.catalog --database database/analysis.db scan --root .
+python -m src.data_catalog.catalog --database database/catalog/analysis.db scan --root .
 ```
 
 The scan is incremental. Unchanged files reuse the stored CSV header and sampled
@@ -40,7 +40,7 @@ fingerprint. Deleted files are removed from the catalog after a successful scan.
 ## Inspect readiness
 
 ```bash
-python -m src.data_catalog.catalog --database database/analysis.db report
+python -m src.data_catalog.catalog --database database/catalog/analysis.db report
 ```
 
 The most useful SQL view is:
@@ -55,8 +55,8 @@ WHERE training_ready = 1;
 
 ```bash
 python -m src.data_catalog.catalog \
-  --database database/analysis.db \
-  export database/theme1_ready_manifest.csv
+  --database database/catalog/analysis.db \
+  export results/theme1_ready_manifest.csv
 ```
 
 The export contains exactly one preferred file for each of the three roles and

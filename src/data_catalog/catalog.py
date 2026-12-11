@@ -446,7 +446,19 @@ def exclusion_reason(relative_path: Path) -> str | None:
 
 
 def iter_files(root: Path) -> Iterator[Path]:
-    for directory, dirnames, filenames in os.walk(root):
+    # Walk the external outputs root once without following nested symlinks.
+    outputs = root / "outputs"
+    trees = [root]
+    if outputs.is_symlink():
+        trees.append(outputs)
+    def fail(error):
+        raise error
+
+    for directory, dirnames, filenames in (entry for tree in trees for entry in os.walk(tree, onerror=fail)):
+        if Path(directory) == root:
+            dirnames[:] = [d for d in dirnames if d != "results"]
+        if Path(directory) == outputs:
+            dirnames[:] = [d for d in dirnames if d not in {"predictions", "graph_spectra"}]
         dirnames[:] = [
             name
             for name in dirnames
@@ -567,6 +579,8 @@ def scan(
     root: Path, database: Path, *, fingerprint: bool = True, progress_every: int = 500
 ) -> dict[str, int | float | str]:
     root = root.resolve()
+    if (root / "outputs").is_symlink() and not (root / "outputs").is_dir():
+        raise FileNotFoundError("Connect the outputs drive before scanning.")
     database = database.resolve()
     connection = connect(database)
     initialize(connection)
@@ -590,7 +604,7 @@ def scan(
                 classification = classify(relative)
                 case = parse_case(relative)
                 old = existing_unchanged(
-                    connection, path.resolve(), stat.st_size, stat.st_mtime_ns
+                    connection, path.absolute(), stat.st_size, stat.st_mtime_ns
                 )
                 unchanged = (
                     old is not None
@@ -626,7 +640,7 @@ def scan(
                     connection.execute(
                         UPSERT_ARTIFACT,
                         (
-                            str(path.resolve()),
+                            str(path.absolute()),
                             relative.as_posix(),
                             classification.area,
                             classification.data_kind,

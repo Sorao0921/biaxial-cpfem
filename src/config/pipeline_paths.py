@@ -8,9 +8,11 @@ INPUTS_DIR = PROJECT_ROOT / "inputs"
 MODELS_DIR = PROJECT_ROOT / "models"
 OUTPUTS_DIR = PROJECT_ROOT / "outputs"
 DATABASE_DIR = PROJECT_ROOT / "database"
-ANALYSIS_DATABASE = DATABASE_DIR / "analysis.db"
+ANALYSIS_DATABASE = DATABASE_DIR / "catalog/analysis.db"
 SPATIAL_MODELS_DIR = DATABASE_DIR / "spatial_model"
-THEME1_DIR = DATABASE_DIR / "theme1"
+RESULTS_DIR = PROJECT_ROOT / "results"
+PREDICTIONS_DIR = OUTPUTS_DIR / "predictions"
+BAND_ENERGIES = DATABASE_DIR / "roughness" / "band_energies.csv"
 
 # Kept as a compatibility alias for callers that imported ROOT previously.
 ROOT = PROJECT_ROOT

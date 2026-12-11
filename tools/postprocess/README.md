@@ -39,7 +39,7 @@ Sa/Sq/Sz と L1〜L3 の計算・評価・専用グラフ作成は廃止済み�
 .venv/bin/python -m tools.postprocess.analyze_graph_spectra --resume --skip-mode-coefficients
 ```
 
-既存の結果を再利用するため、保存先の既定値は `database/theme1/graph_spectra` を維持する。
+粒別信号は `outputs/graph_spectra`、帯域集計は `database/roughness/band_energies.csv` に保存する。
 tools 全体の分類は [tools/README.md](../README.md) を参照。
 
 ## Grain Rotation / GOS の折れ線図
@@ -59,7 +59,7 @@ tools 全体の分類は [tools/README.md](../README.md) を参照。
 既定条件：σθ＝2・4・6・8・10°、Seed＝1〜3、ρ＝−0.5・0・0.5・1、state02〜13。
 入力は `outputs/rho_*/rho_*_seed*/angles/grain_orientation_metrics/**/*.csv` と各Seedの `eps_equivalent.csv`。
 必要な組み合わせの欠損・重複・不正値を出力前に確認する。
-保存先は `outputs/figures/seed{seed}/grain_rotation_gos_sd{sd}_seed{seed}.png`（200 dpi、3000×2800）。
+保存先は `results/figures/seed{seed}/grain_rotation_gos_sd{sd}_seed{seed}.png`（200 dpi、3000×2800）。
 再実行時は同名PNGを上書きする。PDFや中間CSVは作成しない。
 `--rho`、`--dpi`、`--input-root`、`--output-dir` も指定できる。
 縦軸範囲は指定した全条件で指標ごとに統一する。条件を限定すると範囲もその条件から再計算する。

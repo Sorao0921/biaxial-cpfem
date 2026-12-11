@@ -9,7 +9,7 @@ import matplotlib.pyplot as plt
 from matplotlib.backends.backend_pdf import PdfPages
 import numpy as np
 import pandas as pd
-from src.config.pipeline_paths import PROJECT_ROOT,OUTPUTS_DIR,SPATIAL_MODELS_DIR,THEME1_DIR
+from src.config.pipeline_paths import PROJECT_ROOT,OUTPUTS_DIR,SPATIAL_MODELS_DIR
 from src.dashboard.catalog import scan_outputs,filter_records
 from src.theme2.initial_fourway import MODEL_NAMES,predict_three_models,evaluate_three_models
 from src.postprocess.case_data import _read_height
@@ -67,7 +67,7 @@ def draw_plots(data,root):
 
 def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--output-dir',type=Path,default=PROJECT_ROOT/'output/reports/centroid_detection_boxplots')
+    parser.add_argument('--output-dir',type=Path,default=PROJECT_ROOT/'results/reports/centroid_detection_boxplots')
     parser.add_argument('--plots-only',action='store_true')
     args=parser.parse_args(argv);root=args.output_dir;root.mkdir(parents=True,exist_ok=True)
     cache=root/'case_data';cache.mkdir(exist_ok=True)

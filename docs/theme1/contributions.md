@@ -17,7 +17,7 @@ CLIは `coords/rawdata` を優先して高さを選び、粒方位指標・せ�
 
 ## 保存
 
-既定出力は `database/theme1/contributions/`。`--outputs`・`--spatial-models`・`--output-dir` で入出力を変更できる。
+既定出力は `results/contributions/`。`--outputs`・`--spatial-models`・`--output-dir` で入出力を変更できる。
 
 | ファイル | 内容 |
 |---|---|

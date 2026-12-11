@@ -99,7 +99,7 @@ def assemble(root,rows,output,label):
 
 
 def main():
-    parser=argparse.ArgumentParser();parser.add_argument('--root',type=Path,default=Path('output/pdf/all_cases_20261015'));parser.add_argument('--pdf-only',action='store_true');args=parser.parse_args()
+    parser=argparse.ArgumentParser();parser.add_argument('--root',type=Path,default=Path('results/pdf/all_cases_20261015'));parser.add_argument('--pdf-only',action='store_true');args=parser.parse_args()
     root=args.root.resolve()
     with (root/'accuracy_all_cases.csv').open(encoding='utf-8-sig') as stream:rows=list(csv.DictReader(stream))
     counts={}

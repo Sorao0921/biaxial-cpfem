@@ -62,7 +62,7 @@ state13 固定。`--strain` の既定は0.1で、結果ファイルから取得�
 
 ## 出力と評価
 
-保存先：`database/theme1/initial_height_state13/`
+保存先：`outputs/predictions/initial_height_state13/`
 
 - `initial_grain_height.csv`：初期入力、凹凸候補、結合後の予測高さ。
 - `initial_edge_slopes.csv`：幾何学重みと候補粒間高さ差。

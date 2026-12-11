@@ -14,4 +14,4 @@
 
 候補粒ごとに起点の初出、可視性、後続での対応を保存する。候補数と起点数は異なる。観測範囲の欠けはcensoredとし、最後まで未対応でも将来の形成を否定しない。初出stateは最初に観測されたstateであり、厳密な発生時刻や因果関係の証明ではない。
 
-既定出力は `output/reports/delayed_valleys/`。`candidates.csv`、`observations.csv`、`origins.csv`、`lines.csv`、`states.csv`、`captures.csv`、`method.json` を保存する。実装は `src/theme2/delayed_valley.py`。
+既定出力は `results/reports/delayed_valleys/`。`candidates.csv`、`observations.csv`、`origins.csv`、`lines.csv`、`states.csv`、`captures.csv`、`method.json` を保存する。実装は `src/theme2/delayed_valley.py`。

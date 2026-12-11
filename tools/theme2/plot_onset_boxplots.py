@@ -9,7 +9,7 @@ import matplotlib.pyplot as plt
 from matplotlib.backends.backend_pdf import PdfPages
 import numpy as np
 import pandas as pd
-from src.config.pipeline_paths import PROJECT_ROOT,OUTPUTS_DIR,SPATIAL_MODELS_DIR,THEME1_DIR
+from src.config.pipeline_paths import PROJECT_ROOT,OUTPUTS_DIR,SPATIAL_MODELS_DIR
 from src.dashboard.catalog import scan_outputs,filter_records
 from src.theme2.valley_onset import MODEL_NAMES,LABELS,predict_onset_models,evaluate_onset,property_table
 from src.postprocess.case_data import _read_height
@@ -101,7 +101,7 @@ def draw_individual(data,root):
 
 def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--output-dir',type=Path,default=PROJECT_ROOT/'output/reports/valley_origins_state02_five_models')
+    parser.add_argument('--output-dir',type=Path,default=PROJECT_ROOT/'results/reports/valley_origins_state02_five_models')
     parser.add_argument('--plots-only',action='store_true')
     parser.add_argument('--reuse-predictions',type=Path,help='Previous case_data directory; validate initial inputs/conditions before reusing coordinates')
     args=parser.parse_args(argv);root=args.output_dir;root.mkdir(parents=True,exist_ok=True)

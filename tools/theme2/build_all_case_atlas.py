@@ -52,7 +52,7 @@ def plot_pair(predicted,actual,model,output,title,subtitle):
 
 
 def main():
-    parser=argparse.ArgumentParser();parser.add_argument('--root',type=Path,default=Path('output/pdf/all_cases_20261015'))
+    parser=argparse.ArgumentParser();parser.add_argument('--root',type=Path,default=Path('results/pdf/all_cases_20261015'))
     args=parser.parse_args();root=args.root.resolve();data=root/'data'
     evaluation=pd.read_csv(data/'evaluation.csv').sort_values(['rho','seed','texture','sd'])
     expected=filter_records(scan_outputs(OUTPUTS_DIR),kind='height',state=13)

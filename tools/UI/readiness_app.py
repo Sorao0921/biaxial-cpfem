@@ -29,7 +29,7 @@ def cached_readiness(database: str, modified_ns: int) -> pd.DataFrame:
 
 st.title("モデル充足状況")
 st.caption(
-    "Theme 1に必要な解析結果が、どのモデルに揃っているかをdatabase/analysis.dbから確認します。"
+    "Theme 1に必要な解析結果が、どのモデルに揃っているかをdatabase/catalog/analysis.dbから確認します。"
 )
 
 refresh_message = st.session_state.pop("catalog_refresh_message", None)

@@ -68,6 +68,6 @@ python -m tools.theme2.compare_sachs_equilibrium --rho=-0.5 --seed 1 --sd 8
 
 この例は5組織を同じ条件で比較する。--texture brassで1組織。--m、--strain、--poisson、--heterogeneityを事前指定できる。既定値はm=0.05、strain=0.1、nu=0.3、eta=0.75。--heterogeneity 1で従来の全ばらつきへ戻せる。K側は既定lambda=1、面内配合0.5、低K抵抗あり。指定条件を解析高さに合わせて自動最適化しない。
 
-出力はdatabase/theme1/sachs_equilibrium_state13/<case>/<config>/。両予測のCSV・条件、全節点変位、初期粒テンソル、比較PNG、評価値、適用範囲フラグを保存する。CLIは指定なしだと全state13ケースを対象とするため、まず条件を絞った確認を推奨。これまで先生向けに作成したKモデル240ケース集は上書きしない。
+出力はoutputs/predictions/sachs_equilibrium_state13/<case>/<config>/。両予測のCSV・条件、全節点変位、初期粒テンソル、比較PNG、評価値、適用範囲フラグを保存する。CLIは指定なしだと全state13ケースを対象とするため、まず条件を絞った確認を推奨。これまで先生向けに作成したKモデル240ケース集は上書きしない。
 
 初期テンソルCSVには調整後のplastic_strain_*と、元のunrelaxed_plastic_strain_*の両方を保存する。etaはmodel.json、CLI精度CSV、設定ハッシュ、UIダウンロード名に反映する。

@@ -87,7 +87,7 @@ python -m tools.theme2.compare_initial_models --rho=-0.5 --seed 1 --sd 8 --q-cou
 
 --texture brassで1組織。条件を指定しなければ既存state13全240ケースが対象。既定共通条件はm=0.05、strain=0.1、eta=0.75、lambda=1、gamma=1、nu=0.3。
 
-出力先：database/theme1/initial_fourway_state13/<case>/<configuration_hash>/。
+出力先：outputs/predictions/initial_fourway_state13/<case>/<configuration_hash>/。
 
 - indicators.csv：全粒K・D・Q・近傍平均・次数・初期体積・自由変形6成分。
 - interfaces.csv：実粒界面の粒ID対・面積・重心距離・法線・重み・投影テンソル差の二乗・Qへの寄与。

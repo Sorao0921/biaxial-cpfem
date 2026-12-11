@@ -18,10 +18,12 @@ uv sync --frozen
 uv run python tools/UI/run_dashboard.py
 ```
 
-ブラウザでローカルUIが開きます。初回は `outputs/` を走査するため、表示まで少し時間がかかる場合があります。
+ブラウザでローカルUIが開きます。初期画面はMac上の集計データを読み込みます。空間分布を選ぶと `outputs/` を走査します。
 各マップは元CSVから動的に描画されます。「表示中の全マップを1枚のPNGで保存」で、表示順と設定中の列数に合わせた白背景の200 dpi画像を保存できます。各マップのタイトル・目盛り・カラーバーを含み、スライドへそのまま貼り付けられます。パネル下部の「PNGを保存」から個別の図も保存できます。
 
 ## 比較モード
+
+- **集計データ** はHDD未接続でも利用できます。[集計の更新と移行手順](../../docs/postprocess/update.md)
 
 - **パラメータ比較**: ほかの条件を固定し、`sd` または `rho` を変えた同一指標を共通色範囲で表示します。
 - **複数指標比較**: 同じ `rho / seed / texture / sd / state` の高さ、GOS、結晶粒回転、累積せん断ひずみを表示します。
@@ -30,7 +32,7 @@ uv run python tools/UI/run_dashboard.py
 
 ## モデル充足状況
 
-`database/analysis.db` のカタログから、Theme 1に必要な表面高さ、GOS・粒回転、累積せん断ひずみ、空間モデルなどがケースごとに揃っているか確認できます。
+`database/catalog/analysis.db` のカタログから、Theme 1に必要な表面高さ、GOS・粒回転、累積せん断ひずみ、空間モデルなどがケースごとに揃っているか確認できます。
 
 ```bash
 uv run python tools/UI/run_readiness_dashboard.py
@@ -38,12 +40,12 @@ uv run python tools/UI/run_readiness_dashboard.py
 
 データ別の充足率、texture別の横向き積み上げグラフ、ケースごとの不足データを表示します。`rho / seed` で絞り込みでき、ケース一覧ではpostprocessの未実行・一部不足・完了を色分けします。表示中の一覧はCSVで保存できます。
 
-サイドバーの「カタログを更新」を押すと、ローカルファイルを増分スキャンして `database/analysis.db` と画面表示を更新します。充足判定に不要なファイル指紋計算は省略するため、通常の完全スキャンより短時間で更新できます。
+サイドバーの「カタログを更新」を押すと、ローカルファイルを増分スキャンして `database/catalog/analysis.db` と画面表示を更新します。充足判定に不要なファイル指紋計算は省略するため、通常の完全スキャンより短時間で更新できます。
 
 ## Theme1 帯域比較
 
 比較方法で「Theme1 帯域比較」を選択します。既存の
-`database/theme1/graph_spectra/band_energies.csv` の高さ信号を読み込み、
+`database/roughness/band_energies.csv` の高さ信号を読み込み、
 `state / texture / rho / sd` のいずれかを比較軸にし、残りの条件を固定します。
 seed別の図を共通縦軸で表示し、絶対エネルギーと帯域比率のPNG、および表示中のCSVを保存できます。
 state推移は各rho・seedの`eps_equivalent.csv`の`eps_eq`を横軸とした折れ線、それ以外は帯域別の棒グラフです。CSVの先頭データ行をstate 1として対応させ、相当ひずみは無次元で表示します。保存CSVにも`eps_eq`を含めます。対応値が不足・不正な場合はエラーを表示します。欠けた条件を補間・ゼロ埋めしません。

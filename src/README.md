@@ -15,4 +15,4 @@
 
 `crystal_plasticity` の物理計算、`extract_process` の結果抽出・ID付与、`pre_process`、`make_model_process`、`mapping`、`data_catalog`、`config` は各工程の共通実装として維持する。
 
-コードの配置変更に伴うデータ移動は行わず、保存先の既定値（`database/theme1` 等）は既存データと共通にする。
+空間分布と状態別の物理量は外付けHDDの `outputs/`、UI用の集計値はMacの `database/`、図表やレポートは `results/` に保存する。

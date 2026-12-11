@@ -33,10 +33,10 @@
 ```bash
 .venv/bin/python -m tools.theme2.compare_valley_onset --rho -0.5 --seed 1 --texture brass --sd 2
 .venv/bin/python -m tools.theme2.plot_onset_boxplots
-.venv/bin/python -m tools.theme2.plot_onset_boxplots --reuse-predictions output/reports/valley_onset_state02_boxplots/case_data
+.venv/bin/python -m tools.theme2.plot_onset_boxplots --reuse-predictions results/reports/valley_onset_state02_boxplots/case_data
 ```
 
-個別CLIは `database/theme1/valley_origins_state02_five_models`、全ケース集計は `output/reports/valley_origins_state02_five_models` が既定。名称は既存データとの互換のため維持する。
+個別CLIは `outputs/predictions/valley_origins_state02_five_models`、全ケース集計は `results/reports/valley_origins_state02_five_models` が既定。名称は既存データとの互換のため維持する。
 
 予測座標・条件・properties、起点と支持粒・捕捉フラグ、境界起点、補助谷底線・線支持、局所低さ、モデル間の変化、方法JSONを保存する。箱ひげ図は起点捕捉率・予測面積率を表示し、未定義を0に置換しない。`--plots-only` は保存済み集計から図を再生成する。旧分類スコアのCSVは現行集計へ流用しない。
 

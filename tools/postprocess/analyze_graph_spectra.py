@@ -8,7 +8,7 @@ from pathlib import Path
 import pandas as pd
 from tqdm.auto import tqdm
 
-from src.config.pipeline_paths import OUTPUTS_DIR, SPATIAL_MODELS_DIR, THEME1_DIR
+from src.config.pipeline_paths import OUTPUTS_DIR, SPATIAL_MODELS_DIR, BAND_ENERGIES, RESULTS_DIR
 from src.dashboard.catalog import scan_outputs
 from src.postprocess.case_data import complete_cases
 from src.postprocess.graph_spectral import (
@@ -27,7 +27,7 @@ def build_parser() -> argparse.ArgumentParser:
                         help="Preserve existing CSV rows and calculate only missing cases.")
     parser.add_argument("--outputs", type=Path, default=OUTPUTS_DIR)
     parser.add_argument("--spatial-models", type=Path, default=SPATIAL_MODELS_DIR)
-    parser.add_argument("--output-dir", type=Path, default=THEME1_DIR / "graph_spectra")
+    parser.add_argument("--output-dir", type=Path, default=OUTPUTS_DIR / "graph_spectra")
     parser.add_argument(
         "--weight",
         choices=("binary", "boundary_length", "boundary_length_over_distance"),
@@ -85,6 +85,9 @@ def _copy_existing(source: Path, target: Path, replace_ids: set[str]) -> bool:
 
 def main() -> int:
     args = build_parser().parse_args()
+    if (args.output_dir == OUTPUTS_DIR / "graph_spectra"
+            and (RESULTS_DIR / "pending_outputs/graph_spectra").exists()):
+        raise SystemExit("Run python -m tools.database.migrate_outputs before resuming graph analysis.")
     cases = complete_cases(
         scan_outputs(args.outputs, prefer_raw_height=True), args.spatial_models
     )
@@ -108,6 +111,9 @@ def main() -> int:
         "modes": args.output_dir / "mode_coefficients.csv",
         "energies": args.output_dir / "band_energies.csv",
     }
+    if args.output_dir == OUTPUTS_DIR / "graph_spectra":
+        BAND_ENERGIES.parent.mkdir(parents=True, exist_ok=True)
+        final_paths["energies"] = BAND_ENERGIES
     active_names = ["signals", "energies"]
     if not args.skip_mode_coefficients:
         active_names.append("modes")

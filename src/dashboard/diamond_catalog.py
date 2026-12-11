@@ -9,7 +9,7 @@ from src.make_model_process.diamond_orientation import OrientationCase, read_man
 
 import numpy as np
 
-DB = DATABASE_DIR / "diamond_poles.db"
+DB = DATABASE_DIR / "catalog/diamond_poles.db"
 
 
 def build_catalog():
@@ -41,7 +41,7 @@ def build_catalog():
         cases.append((float(rho[4:]), int(seed[5:]), float(degree[4:]), model.stem, stem))
     if not cases:
         raise ValueError(f"No diamond model files in {OUTPUT_DIR}")
-    DB.parent.mkdir(exist_ok=True)
+    DB.parent.mkdir(parents=True, exist_ok=True)
     with NamedTemporaryFile(dir=DB.parent, delete=False) as tmp:
         path = Path(tmp.name)
     try:

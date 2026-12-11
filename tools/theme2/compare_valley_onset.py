@@ -6,7 +6,7 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 import pandas as pd
-from src.config.pipeline_paths import PROJECT_ROOT,OUTPUTS_DIR,SPATIAL_MODELS_DIR,THEME1_DIR
+from src.config.pipeline_paths import PROJECT_ROOT,OUTPUTS_DIR,SPATIAL_MODELS_DIR,PREDICTIONS_DIR
 from src.dashboard.catalog import scan_outputs,filter_records
 from src.postprocess.case_data import _read_height
 from src.theme2.valley_onset import predict_onset_models,evaluate_onset,MODEL_NAMES,LABELS,property_table
@@ -19,7 +19,7 @@ def main(argv=None):
     parser.add_argument('--rho',type=float);parser.add_argument('--seed',type=int)
     parser.add_argument('--texture');parser.add_argument('--sd',type=int)
     parser.add_argument('--strain',type=float,default=.01);parser.add_argument('--m',type=float,default=.05)
-    parser.add_argument('--output-dir',type=Path,default=THEME1_DIR/'valley_origins_state02_five_models')
+    parser.add_argument('--output-dir',type=Path,default=PREDICTIONS_DIR/'valley_origins_state02_five_models')
     parser.add_argument('--skip-maps',action='store_true')
     args=parser.parse_args(argv)
     records=filter_records(scan_outputs(OUTPUTS_DIR),kind='height',state=2,rho=args.rho,seed=args.seed,texture=args.texture,sd=args.sd)

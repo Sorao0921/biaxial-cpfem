@@ -37,4 +37,4 @@ ZIPにはmetrics、flags、raw node/grain heights、node/grain distances、plane
 .venv/bin/python -m tools.theme2.plot_detection_boxplots
 ```
 
-state13の全ケースで初期3モデルを計算し、粒重心の自動閾値1倍のPrecision・Recall・F1をtexture別に集計する。ひずみ比と山／谷を分け、K・D/Q・3Dを別パネルにし、各パネル内でPrecision・Recall・F1を色分けした箱ひげと全ケースの点を表示。CSVもモデル別に分け、3指標を同じ表の列にまとめる。箱の標本単位は1ケース（seed・sd）で、粒や閾値倍率を標本数に混ぜない。未定義を0に置換しない。出力は `output/reports/centroid_detection_boxplots/`。PNG・PDF・ケース別CSV・箱の統計CSV・条件別件数を保存し、トップレベルの成果物をZIPにまとめる。ケースキャッシュにより中断後も再開可能。`--plots-only` は集計済み全閾値CSVから図を再生成する。
+state13の全ケースで初期3モデルを計算し、粒重心の自動閾値1倍のPrecision・Recall・F1をtexture別に集計する。ひずみ比と山／谷を分け、K・D/Q・3Dを別パネルにし、各パネル内でPrecision・Recall・F1を色分けした箱ひげと全ケースの点を表示。CSVもモデル別に分け、3指標を同じ表の列にまとめる。箱の標本単位は1ケース（seed・sd）で、粒や閾値倍率を標本数に混ぜない。未定義を0に置換しない。出力は `results/reports/centroid_detection_boxplots/`。PNG・PDF・ケース別CSV・箱の統計CSV・条件別件数を保存し、トップレベルの成果物をZIPにまとめる。ケースキャッシュにより中断後も再開可能。`--plots-only` は集計済み全閾値CSVから図を再生成する。

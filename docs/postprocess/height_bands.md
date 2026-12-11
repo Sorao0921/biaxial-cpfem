@@ -15,7 +15,7 @@
 
 現行の帯域境界は最大固有値の1/3・2/3であり、粒径から定めた波長境界ではない。帯域エネルギーと比率は定数モードを除外し、変動エネルギーが0なら比率0とする。モード係数と再構成は位相・符号を保持する。高さは最小二乗平面を除いた符号付き値を粒へ集計する。
 
-保存先の既定値は `database/theme1/graph_spectra`。`--resume` は既存結果を保持し、欠損・不完全なケースを再計算する。`--skip-mode-coefficients` は大きなモード係数CSVを省略し、帯域集計・再構成は保存する。UIの「高さの帯域比較」は `src/dashboard/height_bands.py` で保存済み集計を表示する。
+既定では粒別信号と再開用データは `outputs/graph_spectra`、集計値は `database/roughness/band_energies.csv` に保存する。独自の `--output-dir` を指定した場合は、その中で完結する。`--resume` は既存結果を保持し、欠損・不完全なケースを再計算する。`--skip-mode-coefficients` は大きなモード係数CSVを省略し、帯域集計・再構成は保存する。UIの「高さの帯域比較」は `src/dashboard/height_bands.py` で保存済み集計を表示する。
 
 ## FFTによる帯域
 

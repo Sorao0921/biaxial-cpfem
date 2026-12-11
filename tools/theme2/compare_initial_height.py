@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 
 import pandas as pd
-from src.config.pipeline_paths import THEME1_DIR
+from src.config.pipeline_paths import PREDICTIONS_DIR
 from tools.theme2.predict_initial_height import main as predict
 
 
@@ -24,7 +24,7 @@ def save_comparison(root):
 def main():
     arguments=sys.argv[1:]
     parser=argparse.ArgumentParser(add_help=False)
-    parser.add_argument('--output-dir',type=Path,default=THEME1_DIR/'initial_height_state13')
+    parser.add_argument('--output-dir',type=Path,default=PREDICTIONS_DIR/'initial_height_state13')
     known,_=parser.parse_known_args(arguments)
     if '--activity' in arguments:
         raise SystemExit('This command runs all activities; omit --activity')

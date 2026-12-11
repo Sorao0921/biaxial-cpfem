@@ -8,7 +8,7 @@
 | theme2 | 初期情報から高さ・谷を予測し、CPFEMとの対応を評価する | `src/theme2`・`tools/theme2` | [theme2](docs/README.md) |
 | postprocess | 結果を整備し、高さ分布の帯域などの追加指標を計算する | `src/postprocess`・`src/extract_process`・`tools/postprocess` | [postprocess](docs/README.md) |
 
-帯域分析は高さ分布の追加指標として後処理に置き、機構解析・予測評価の双方から利用する。コードの分類変更に伴うデータ移動は行っておらず、保存先の既定値は `database/theme1` 等を維持している。
+空間分布と状態別の物理量は外付けHDDの `outputs/`、UI用の集計値はMacの `database/`、図表やレポートは `results/` に保存する。
 
 詳細の入口：[資料](docs/README.md)・[実行ツール](tools/README.md)・[実装](src/README.md)・[テスト](tests/README.md)。
 
@@ -30,8 +30,8 @@ Pythonコマンドは `uv run python -m ...`、または `.venv/bin/python -m ..
 inputs/        初期メッシュ、負荷・制御設定、方位CSV、生成材料カード
 models/        生成したLS-DYNAモデル
 outputs/       抽出結果と端部除去・ID付与・物理指標
-database/     カタログ、空間モデル、集計・予測結果
-output/        図表・PDFなどのレポート
+database/      Mac上のUI用集計値、カタログ、空間モデル
+results/       図表・PDF・検証レポート
 src/           処理本体（theme1・theme2・postprocessと共通実装）
 tools/         前処理・抽出・各テーマのCLIとUI
 tests/         分類別のテスト
@@ -48,7 +48,7 @@ external/      UMATソース、解析機の実行補助
 - 初期方位：`inputs/orientation/texture_seedN/*.csv`。Bunge Euler角3列、1行1粒で行順がpart IDに対応する。材料カード生成は数値のみ・ヘッダーなしのCSVを前提とする。
 - 抽出結果：`outputs/rho_{rho}/rho_{rho}_seedN/` 以下の `coords/rawdata`・`angles/rawdata`・`shear_strains/rawdata` にケース別で配置する。
 
-`models/`・`outputs/`・`output/`・`database/` はローカルデータとしてGit管理から除外する。新規cloneには解析結果が含まれないため、必要な入力・抽出結果を配置してからカタログを構築する。元方位CSV・共通メッシュ・raw結果・解析機のd3plotは再計算の元データとして保持する。
+`models/`・`outputs/`・`results/`・`database/` はローカルデータとしてGit管理から除外する。新規cloneには解析結果が含まれないため、必要な入力・抽出結果を配置してからカタログを構築する。元方位CSV・共通メッシュ・raw結果・解析機のd3plotは再計算の元データとして保持する。
 
 ## 前処理と解析結果の抽出
 
@@ -98,11 +98,11 @@ uv run python -m tools.postprocess.analyze_graph_spectra --resume --skip-mode-co
 
 帯域分析は符号付き高さなどを低・中・高グラフ周波数へ分解する。FFT帯域は別の定義なので混同しない。`--resume` は既存結果を保持して未完了ケースを補う。詳細は [帯域指標](docs/postprocess/height_bands.md)、[Taylor factor](docs/postprocess/taylor_factor.md)、[後処理の実行案内](tools/postprocess/README.md) を参照。
 
-データを追加・更新した後はカタログを更新する。
+追加・更新時の手順は [更新ガイド](docs/postprocess/update.md) を参照。次のコマンドで集計とカタログを更新する。
 
 ```bash
-uv run python -m tools.database.build_catalog --database database/analysis.db scan --root .
-uv run python -m tools.database.build_catalog --database database/analysis.db report
+uv run python -m tools.database.update --catalog
+uv run python -m tools.database.build_catalog --database database/catalog/analysis.db report
 ```
 
 カタログは元データをコピーせず、ファイル情報・ケース対応・準備状況を管理する。[データカタログ](docs/postprocess/data_catalog.md) に定義と操作をまとめている。

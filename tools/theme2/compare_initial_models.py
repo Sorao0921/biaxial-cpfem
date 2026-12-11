@@ -6,7 +6,7 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 import pandas as pd
 from tqdm import tqdm
-from src.config.pipeline_paths import PROJECT_ROOT,OUTPUTS_DIR,SPATIAL_MODELS_DIR,THEME1_DIR
+from src.config.pipeline_paths import PROJECT_ROOT,OUTPUTS_DIR,SPATIAL_MODELS_DIR,PREDICTIONS_DIR
 from src.dashboard.catalog import scan_outputs,filter_records
 from src.dashboard.initial_fourway import comparison_figures,figures_png
 from src.postprocess.case_data import _read_height
@@ -18,7 +18,7 @@ def main(argv=None):
     parser.add_argument('--outputs',type=Path,default=OUTPUTS_DIR)
     parser.add_argument('--orientations',type=Path,default=PROJECT_ROOT/'inputs/orientation')
     parser.add_argument('--spatial-models',type=Path,default=SPATIAL_MODELS_DIR)
-    parser.add_argument('--output-dir',type=Path,default=THEME1_DIR/'initial_fourway_state13')
+    parser.add_argument('--output-dir',type=Path,default=PREDICTIONS_DIR/'initial_fourway_state13')
     parser.add_argument('--rho',type=float);parser.add_argument('--seed',type=int);parser.add_argument('--texture');parser.add_argument('--sd',type=int)
     parser.add_argument('--m',type=float,default=.05);parser.add_argument('--strain',type=float,default=.1)
     parser.add_argument('--heterogeneity',type=float,default=.75);parser.add_argument('--coupling',type=float,default=1.)

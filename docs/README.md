@@ -1,6 +1,8 @@
 # 資料の案内
 
-現行の分類はtheme1＝メカニズム解明、theme2＝予測・評価、postprocess＝後処理・高さ分布の追加指標とする。保存済みデータの `database/theme1` 等の名前は、コード・資料の分類と独立に維持する。
+空間分布と状態別の物理量は外付けHDDの `outputs/`、UI用の集計値はMacの `database/`、図表やレポートは `results/` に保存する。
+
+[データの追加と再集計](postprocess/update.md)
 
 ## theme1：メカニズム解明
 

@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from tqdm.auto import tqdm
-from src.config.pipeline_paths import PROJECT_ROOT, OUTPUTS_DIR, SPATIAL_MODELS_DIR, THEME1_DIR
+from src.config.pipeline_paths import PROJECT_ROOT, OUTPUTS_DIR, SPATIAL_MODELS_DIR, PREDICTIONS_DIR
 from src.dashboard.catalog import scan_outputs,filter_records
 from src.theme1.initial_taylor_prediction import (
     optimal_activity,surface_geometry,surface_boundary_weights,grain_response,pearson,spearman)
@@ -18,7 +18,7 @@ def main(argv=None):
     p.add_argument('--outputs',type=Path,default=OUTPUTS_DIR)
     p.add_argument('--orientations',type=Path,default=PROJECT_ROOT/'inputs/orientation')
     p.add_argument('--spatial-models',type=Path,default=SPATIAL_MODELS_DIR)
-    p.add_argument('--output-dir',type=Path,default=THEME1_DIR/'initial_height_state13')
+    p.add_argument('--output-dir',type=Path,default=PREDICTIONS_DIR/'initial_height_state13')
     p.add_argument('--strain',type=float,default=.1,help='PRESCRIBED equivalent logarithmic strain; not read from simulated results')
     p.add_argument('--az-scale',type=float,default=1.)
     p.add_argument('--slope-scale',type=float,default=1.,help='Prescribed signed M-contrast slope strength (not fitted)')

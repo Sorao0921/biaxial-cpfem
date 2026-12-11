@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from tqdm.auto import tqdm
-from src.config.pipeline_paths import PROJECT_ROOT,OUTPUTS_DIR,SPATIAL_MODELS_DIR,THEME1_DIR
+from src.config.pipeline_paths import PROJECT_ROOT,OUTPUTS_DIR,SPATIAL_MODELS_DIR,PREDICTIONS_DIR
 from src.dashboard.catalog import scan_outputs,filter_records
 from src.theme2.neighbor_height import predict_from_initial,evaluate_coordinates,DEFAULT_BLEND
 from src.postprocess.case_data import _read_height
@@ -26,7 +26,7 @@ def main(argv=None):
     parser.add_argument('--outputs',type=Path,default=OUTPUTS_DIR)
     parser.add_argument('--orientations',type=Path,default=PROJECT_ROOT/'inputs/orientation')
     parser.add_argument('--spatial-models',type=Path,default=SPATIAL_MODELS_DIR)
-    parser.add_argument('--output-dir',type=Path,default=THEME1_DIR/'neighbor_height_state13')
+    parser.add_argument('--output-dir',type=Path,default=PREDICTIONS_DIR/'neighbor_height_state13')
     parser.add_argument('--rho',type=float);parser.add_argument('--seed',type=int)
     parser.add_argument('--texture');parser.add_argument('--sd',type=int)
     parser.add_argument('--source',choices=['k','chi','pminus','pabs','m','blend'],default='k')

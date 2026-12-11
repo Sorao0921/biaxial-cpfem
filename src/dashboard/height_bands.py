@@ -17,7 +17,7 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
-from src.config.pipeline_paths import THEME1_DIR, build_post_directories
+from src.config.pipeline_paths import BAND_ENERGIES, OUTPUTS_DIR, build_post_directories
 
 BANDS = ("low", "mid", "high")
 from src.config.case_selection import CATALOG_SD_LEVELS
@@ -52,6 +52,12 @@ def read_height_bands(path: Path) -> pd.DataFrame:
 
 def attach_equivalent_strain(data: pd.DataFrame) -> pd.DataFrame:
     """CSV data row 1 is initial state 1; retain rows to avoid shifted states."""
+    cache = BAND_ENERGIES.with_name("strain.parquet")
+    if cache.exists() and not OUTPUTS_DIR.is_dir():
+        result = data.merge(pd.read_parquet(cache), on=["rho", "seed", "state"], how="left", validate="many_to_one")
+        if result.eps_eq.isna().any():
+            raise ValueError("相当ひずみの集計を更新してください。")
+        return result
     mappings = []
     for rho, seed in data[["rho", "seed"]].drop_duplicates().itertuples(index=False, name=None):
         path = build_post_directories(float(rho), int(seed)).equivalent_strain_csv
@@ -121,7 +127,7 @@ def _cached_data(path: str, modified: int) -> pd.DataFrame:
 
 def render_band_comparison() -> None:
     st.header("高さの帯域比較")
-    path = THEME1_DIR / "graph_spectra" / "band_energies.csv"
+    path = BAND_ENERGIES
     try:
         data = _cached_data(str(path), path.stat().st_mtime_ns)
     except (OSError, ValueError) as exc:

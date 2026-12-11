@@ -121,7 +121,7 @@ SachsのKは初期全粒の体積平均で規格化するが、今回の結合�
 .venv/bin/python -m tools.theme2.predict_neighbor_height --rho -0.5 --seed 1 --texture cube --sd 8 --source blend
 ```
 
-出力先は `database/theme1/neighbor_height_state13/{case}/{config_id}/`。条件ごとに別ディレクトリを作り、異なる仮説を上書きしない。初期ファイル版（mtime）、パス、設定をmodel.jsonに記録する。
+出力先は `outputs/predictions/neighbor_height_state13/{case}/{config_id}/`。条件ごとに別ディレクトリを作り、異なる仮説を上書きしない。初期ファイル版（mtime）、パス、設定をmodel.jsonに記録する。
 
 - `initial_properties.csv`: 全初期粒の指標・体積。
 - `grains.csv`: 全初期表面粒の信号、近傍差、候補と補正、予測高さ。

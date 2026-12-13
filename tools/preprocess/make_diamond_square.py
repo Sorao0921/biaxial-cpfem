@@ -90,18 +90,35 @@ def cross_section():
     exterior = (np.abs(xy[unique - 1] - 15) == 15).all(axis=1).any(axis=1)
     if not np.array_equal(counts, np.where(exterior, 1, 2)):
         raise ValueError("Nonconforming mesh")
+    for pid in range(2, 6):
+        part_nodes = [
+            set(faces[[j == part for j, _ in cells]].ravel()) for part in (1, pid)
+        ]
+        shared = list(part_nodes[0] & part_nodes[1])
+        distance = np.abs(xy[np.array(shared) - 1] - 15).sum(axis=1)
+        if len(shared) != 13 or not np.allclose(
+            distance, np.sqrt(56), atol=2e-8, rtol=0
+        ):
+            raise ValueError(f"Invalid interface with part {pid}")
     return xy, cells
 
 
-def write_partset(path):
-    xy, cells = cross_section()
+def write_partset(path, xy, cells):
     n = len(xy)
     parts = {pid: set() for pid in range(1, 6)}
     deck = io.StringIO()
-    deck.write("*KEYWORD\n*ELEMENT_SOLID\n")
+    deck.write("*KEYWORD\n")
+    if any(len(face) == 3 for _, face in cells):
+        # ESORT=1 sorts wedges into formulation 15 within the same grain part.
+        deck.write("*CONTROL_SOLID\n$#   esort\n         1\n")
+    deck.write("*ELEMENT_SOLID\n")
     for k in range(7):
         for i, (pid, face) in enumerate(cells, 1):
             ids = [node + layer * n for layer in (k, k + 1) for node in face]
+            if len(face) == 3:
+                # LS-DYNA wedge: rectangular base, repeated apex nodes 5 and 6.
+                a, b, c, at, bt, ct = ids
+                ids = [b, a, at, bt, c, c, ct, ct]
             parts[pid].update(ids)
             row = [k * len(cells) + i, pid, *ids]
             deck.write("".join(f"{value:8d}" for value in row) + "\n")
@@ -119,24 +136,19 @@ def write_partset(path):
             )
     for pid in range(2, 6):
         shared = sorted(parts[1] & parts[pid])
-        distance = np.abs(xyz[np.array(shared) - 1, :2] - 15).sum(axis=1)
-        if len(shared) != 13 * 8 or not np.allclose(
-            distance, np.sqrt(56), atol=2e-8, rtol=0
-        ):
-            raise ValueError(f"Invalid interface with part {pid}")
         write_diamond_node_set(
             deck, 299 + pid, f"INTERFACE_CENTER_TO_PART_{pid}", shared
         )
     path.write_text(deck.getvalue() + "*END\n")
 
 
-def main():
+def generate_cases(dest, xy, cells):
     with TemporaryDirectory() as tmp:
         partset = Path(tmp) / "square.k"
-        write_partset(partset)
+        write_partset(partset, xy, cells)
         for rho in RHOS:
             jobs = [
-                build_paths(rho, 1, deg, KEYWORDS_DIR, PARTSMAT_DIR, DEST)
+                build_paths(rho, 1, deg, KEYWORDS_DIR, PARTSMAT_DIR, dest)
                 for deg in DEGREES
             ]
             boundary = Path(tmp) / f"boundary_{rho:g}.k"
@@ -159,6 +171,10 @@ def main():
             print(
                 f"Verified {len(jobs) * len(TEXTURES)} cases in {case.keywordset.parent}"
             )
+
+
+def main():
+    generate_cases(DEST, *cross_section())
 
 
 if __name__ == "__main__":

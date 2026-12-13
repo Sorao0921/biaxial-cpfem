@@ -3,6 +3,7 @@ import csv
 import re
 import subprocess
 from pathlib import Path
+from functools import lru_cache
 from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parent
@@ -21,8 +22,43 @@ FIELDS = {
 }
 
 
-def read_surface(path, coordinates):
-    ids = TOP_NODES if coordinates else TOP_ELEMENTS
+@lru_cache(maxsize=4)
+def surface_ids(seed):
+    # Both mesh families are extruded, numbered layer by layer.
+    deck = seed / "keywordset.k"
+    if not deck.is_file():
+        deck = next(seed.glob("deg_*/*/model.k"), None)
+    if deck is None:
+        if seed.parent.parent.name in {"staircase", "straight"}:
+            raise FileNotFoundError(f"Missing keywordset.k or model.k under {seed}")
+        return TOP_NODES, TOP_ELEMENTS
+    nodes, solids = {}, {}
+    key = ""
+    with deck.open(encoding="utf-8", errors="replace") as source:
+        for line in source:
+            line = line.strip()
+            if not line or line.startswith("$"):
+                continue
+            if line.startswith("*"):
+                key = line.upper()
+            elif key == "*NODE":
+                row = line.split()
+                nodes[int(row[0])] = float(row[3])
+            elif key == "*ELEMENT_SOLID":
+                row = list(map(int, line.split()))
+                # Sorted wedge has its triangular top at slots 3,4,7.
+                wedge = row[6] == row[7] and row[8] == row[9]
+                solids[row[0]] = [row[4], row[5], row[8]] if wedge else row[6:10]
+    z = max(nodes.values())
+    top = {nid for nid, value in nodes.items() if value == z}
+    elements = sorted(eid for eid, face in solids.items() if top.issuperset(face))
+    if not elements:
+        raise ValueError(f"No top solid faces in {deck}")
+    return sorted(top), elements
+
+
+def read_surface(path, coordinates, ids):
+    ids = set(ids)
     values = {}
     in_nodes = False
     with path.open(encoding="utf-8", errors="replace") as source:
@@ -74,16 +110,18 @@ def extract(plot, state, field):
         cfile = work / "extract.cfile"
         cfile.write_text("\n".join(commands + ["exit", ""]), encoding="utf-8")
         subprocess.run([str(LSPREPOST), f"c={cfile}", "-nographics"], cwd=work, check=True)
-        tables = [read_surface(path, not components) for path in paths]
+        top_nodes, top_elements = surface_ids(run.parents[2])
+        ids = top_elements if components else top_nodes
+        tables = [read_surface(path, not components, ids) for path in paths]
         staged = work / output.name
         with staged.open("w", encoding="utf-8", newline="") as target:
             writer = csv.writer(target)
             if components:
                 writer.writerow(["element_id", *components.values()])
-                for eid in TOP_ELEMENTS:
+                for eid in top_elements:
                     writer.writerow([eid, *(table[eid][0] for table in tables)])
             else:
-                writer.writerows(tables[0][nid] for nid in TOP_NODES)
+                writer.writerows(tables[0][nid] for nid in top_nodes)
         staged.replace(output)
     print(output)
 

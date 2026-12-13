@@ -2,7 +2,7 @@
 import numpy as np
 
 
-def read_top_faces(path):
+def top_mesh(path):
     nodes = {}
     elements = []
     section = ""
@@ -22,8 +22,15 @@ def read_top_faces(path):
     top = max(z for _, _, z in nodes.values())
     polygons, labels = [], []
     for grain, corners in elements:
-        face = [nodes[n][:2] for n in corners if abs(nodes[n][2] - top) < 1e-12]
+        face = [n for n in corners if abs(nodes[n][2] - top) < 1e-12]
         if len(face) == 4:
             polygons.append(face)
             labels.append(grain)
-    return np.asarray(polygons), np.asarray(labels)
+    ids = sorted(n for n, xyz in nodes.items() if xyz[2] == top)
+    faces = np.searchsorted(ids, polygons)
+    return np.array([nodes[n] for n in ids]), faces, np.asarray(labels)
+
+
+def read_top_faces(path):
+    xyz, faces, labels = top_mesh(path)
+    return xyz[faces, :2], labels

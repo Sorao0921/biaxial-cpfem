@@ -6,20 +6,10 @@ from contextlib import closing
 import numpy as np
 import pandas as pd
 
+from src.dashboard.diamond_outputs import scan as scan
+
 DEFAULT = ["沈み込み", "隆起", "一様な傾斜", "局所的な谷", "局所的な山", "粒界付近の変形"]
 PENDING, HOLD, FLAT, DONE = "未評価", "判定保留", "特徴なし", "分類済み"
-
-
-def scan(root, state):
-    cases = {}
-    for path in root.glob(f"rho_*/seed_*/deg_*/*/run/coordinates_*_state{state:02d}.csv"):
-        case = path.parent.parent.relative_to(root)
-        _, seed, degree, name = case.parts
-        suffix = f"{name}_{degree}_{seed}_state{state:02d}.csv"
-        if path.name == "coordinates_" + suffix:
-            cases[f"{case.as_posix()}/state{state:02d}"] = (
-                path, path.with_name("bunge_euler_" + suffix).is_file())
-    return dict(sorted(cases.items()))
 
 
 def surface(source):

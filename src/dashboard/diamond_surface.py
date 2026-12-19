@@ -34,3 +34,15 @@ def top_mesh(path):
 def read_top_faces(path):
     xyz, faces, labels = top_mesh(path)
     return xyz[faces, :2], labels
+
+
+def grain_edges(faces, labels):
+    """Shared surface edges with different grain IDs, in sorted top-node order."""
+    owners = {}
+    boundaries = []
+    for face, grain in zip(faces, labels, strict=True):
+        for a, b in zip(face, np.roll(face, -1)):
+            edge = (min(a, b), max(a, b))
+            if owners.setdefault(edge, grain) != grain:
+                boundaries.append(edge)
+    return np.asarray(boundaries, dtype=int).reshape(-1, 2)

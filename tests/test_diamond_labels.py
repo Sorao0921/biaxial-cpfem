@@ -25,6 +25,8 @@ def test_review(tmp_path, monkeypatch):
     assert scan(root, 13)[key][1]
     app = Path(__file__).resolve().parents[1] / "tools/UI/diamond_labels.py"
     a = AppTest.from_file(str(app), default_timeout=30).run()
+    assert any("**brass**" in m.value for m in a.markdown)
+    assert any("ρ = 1 ｜ Seed 1 ｜ 5° ｜ State 13" in c.value for c in a.caption)
     a.multiselect[0].select("沈み込み").run()
     a.multiselect[0].select("一様な傾斜").run()
     a.text_input[0].input("test").run()
@@ -38,3 +40,66 @@ def test_review(tmp_path, monkeypatch):
     b.selectbox(key="mode"+key).select("判定保留").run()
     classes, records = read_db(tmp_path / "theme1/diamond_labels.sqlite")
     assert pd.isna(pd.read_csv(BytesIO(export(records, classes))).iloc[0].label_沈み込み)
+
+
+def test_reorganize(tmp_path):
+    from src.dashboard.diamond_outputs import FIELDS, coordinate_files, organize
+
+    case = "rho_0/seed_1/deg_5/brass"
+    for field, (_, prefix) in FIELDS.items():
+        stem = prefix + "_brass_deg_5_seed_1"
+        folder = tmp_path / f"diamond_rho_0_{field}" / stem
+        folder.mkdir(parents=True)
+        (folder / f"{stem}_state13.csv").write_text("1,2,3")
+        folder.with_suffix(".zip").touch()
+    for count in (6, 0):
+        path, angle = scan(tmp_path, 13)[case + "/state13"]
+        assert angle and coordinate_files(tmp_path, case) == [path]
+        assert path.read_text() == "1,2,3"
+        assert organize(tmp_path) == count
+    assert path.parent.parent == tmp_path / "rho_0/rho_0_seed1/coords/rawdata"
+
+
+def test_clean_zips(tmp_path):
+    from zipfile import ZipFile
+    from src.dashboard.diamond_outputs import clean_zips
+
+    base = tmp_path / "rho_0/rho_0_seed1/coords"
+    (base / "archives").mkdir(parents=True)
+    folder = base / "rawdata/case"
+    folder.mkdir(parents=True)
+    archive = base / "archives/case.zip"
+    with ZipFile(archive, "w") as z:
+        z.writestr("a.csv", b"123")
+        z.writestr("b.csv", b"456")
+    (folder / "a.csv").write_bytes(b"123")
+    assert clean_zips(tmp_path) == (0, [archive])
+    (folder / "b.csv").write_bytes(b"457")
+    assert clean_zips(tmp_path) == (0, [archive])
+    (folder / "b.csv").write_bytes(b"456")
+    assert clean_zips(tmp_path) == (1, [])
+    assert not archive.exists() and (folder / "b.csv").read_bytes() == b"456"
+    assert clean_zips(tmp_path) == (0, [])
+
+
+def test_empty_archives(tmp_path):
+    from src.dashboard.diamond_outputs import remove_empty_archives
+
+    seed = tmp_path / "rho_0/rho_0_seed1"
+    empty = seed / "coords/archives"
+    full = seed / "angles/archives"
+    raw = seed / "coords/rawdata"
+    for folder in (empty, full, raw):
+        folder.mkdir(parents=True)
+    (full / "keep.zip").touch()
+    assert remove_empty_archives(tmp_path) == 1
+    assert not empty.exists() and full.exists() and raw.exists()
+    assert remove_empty_archives(tmp_path) == 0
+
+
+def test_shared_grain_edges():
+    import numpy as np
+    from src.dashboard.diamond_surface import grain_edges
+
+    faces = np.array([[0, 1, 4, 3], [1, 2, 5, 4], [3, 4, 7, 6]])
+    assert grain_edges(faces, [1, 2, 1]).tolist() == [[1, 4]]

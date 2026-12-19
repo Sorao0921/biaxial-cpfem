@@ -177,12 +177,8 @@ with nd_tab:
     st.write(
         "K が大きいほど ND に縮みやすく、height_score = 平均 K − 粒の K が正なら相対的に高くなると予測します。"
     )
-    run = DIAMOND_OUTPUTS_DIR / case / "run"
-    files = sorted(
-        run.glob(
-            f"coordinates_{run.parent.name}_{run.parents[1].name}_{run.parents[2].name}_state*.csv"
-        )
-    )
+    from src.dashboard.diamond_outputs import coordinate_files
+    files = coordinate_files(DIAMOND_OUTPUTS_DIR, case)
     if files:
         path = st.selectbox(
             "CPFEM 上面座標",
@@ -196,7 +192,7 @@ with nd_tab:
         except (OSError, ValueError) as error:
             st.warning(str(error))
     else:
-        st.info(f"上面座標 CSV が見つからないため初期予測のみ表示します。参照先 {run}")
+        st.info(f"上面座標 CSV が見つからないため初期予測のみ表示します。参照先 {DIAMOND_OUTPUTS_DIR} / {case}")
     columns = ["height_score"]
     if "height_um" in nd:
         columns.append("height_um")

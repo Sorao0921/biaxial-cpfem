@@ -446,11 +446,14 @@ def exclusion_reason(relative_path: Path) -> str | None:
 
 
 def iter_files(root: Path) -> Iterator[Path]:
-    # Walk the external outputs root once without following nested symlinks.
+    # os.walk skips directory links. Include only the known external output tree.
     outputs = root / "outputs"
     trees = [root]
     if outputs.is_symlink():
         trees.append(outputs)
+    elif (outputs / "polycrystal_models").is_symlink():
+        trees.append(outputs / "polycrystal_models")
+
     def fail(error):
         raise error
 
@@ -579,7 +582,8 @@ def scan(
     root: Path, database: Path, *, fingerprint: bool = True, progress_every: int = 500
 ) -> dict[str, int | float | str]:
     root = root.resolve()
-    if (root / "outputs").is_symlink() and not (root / "outputs").is_dir():
+    outputs = root / "outputs"
+    if any(p.is_symlink() and not p.is_dir() for p in (outputs, outputs / "polycrystal_models")):
         raise FileNotFoundError("Connect the outputs drive before scanning.")
     database = database.resolve()
     connection = connect(database)

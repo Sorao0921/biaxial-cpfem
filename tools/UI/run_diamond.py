@@ -6,7 +6,7 @@ from pathlib import Path
 
 
 def main() -> None:
-    app = Path(__file__).with_name("diamond_poles.py")
+    app = Path(__file__).with_name("diamond.py")
     raise SystemExit(subprocess.call([sys.executable, "-m", "streamlit", "run", str(app)]))
 
 

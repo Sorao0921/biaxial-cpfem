@@ -23,23 +23,23 @@ def test_review(tmp_path, monkeypatch):
     assert surface(coords)[2].round(4).tolist() == [0, -1, 1, 0]
     (run / ("bunge_euler_" + suffix)).touch()
     assert scan(root, 13)[key][1]
-    app = Path(__file__).resolve().parents[1] / "tools/UI/diamond_labels.py"
+    app = Path(__file__).resolve().parents[1] / "tools/UI/diamond.py"
     a = AppTest.from_file(str(app), default_timeout=30).run()
     assert any("**brass**" in m.value for m in a.markdown)
     assert any("ρ = 1 ｜ Seed 1 ｜ 5° ｜ State 13" in c.value for c in a.caption)
-    a.multiselect[0].select("沈み込み").run()
+    a.multiselect[0].select("相対的な陥没").run()
     a.multiselect[0].select("一様な傾斜").run()
     a.text_input[0].input("test").run()
     b = AppTest.from_file(str(app), default_timeout=30).run()
     assert not b.exception
-    assert b.multiselect[0].value == ["沈み込み", "一様な傾斜"]
+    assert b.multiselect[0].value == ["相対的な陥没", "一様な傾斜"]
     assert b.text_input[0].value == "test"
     classes, records = read_db(tmp_path / "theme1/diamond_labels.sqlite")
     row = pd.read_csv(BytesIO(export(records, classes + ["追加"]))).iloc[0]
-    assert row.label_沈み込み == 1 and row.label_隆起 == 0 and pd.isna(row.label_追加)
+    assert row.label_相対的な陥没 == 1 and row.label_相対的な突出 == 0 and pd.isna(row.label_追加)
     b.selectbox(key="mode"+key).select("判定保留").run()
     classes, records = read_db(tmp_path / "theme1/diamond_labels.sqlite")
-    assert pd.isna(pd.read_csv(BytesIO(export(records, classes))).iloc[0].label_沈み込み)
+    assert pd.isna(pd.read_csv(BytesIO(export(records, classes))).iloc[0].label_相対的な陥没)
 
 
 def test_reorganize(tmp_path):
@@ -103,3 +103,32 @@ def test_shared_grain_edges():
 
     faces = np.array([[0, 1, 4, 3], [1, 2, 5, 4], [3, 4, 7, 6]])
     assert grain_edges(faces, [1, 2, 1]).tolist() == [[1, 4]]
+
+
+def test_seed_split():
+    from collections import Counter
+    from src.dashboard.diamond_labels import split_for_case
+
+    for n in (15, 20):
+        groups = []
+        for seed in range(1, n+1):
+            labels = {split_for_case(f"rho_{r}/seed_{seed}/deg_{d}/{name}/state{state}")
+                      for r in (0, 1) for d in (5, 25) for name in ("cube", "brass")
+                      for state in ("01", "13")}
+            assert len(labels) == 1
+            groups.append(labels.pop())
+        assert Counter(groups) == dict(train=3*n//5, val=n//5, test=n//5)
+
+
+def test_catalog_seed_cutoff(tmp_path):
+    records = {}
+    for seed in (15, 16, 20):
+        case = f"rho_0/seed_{seed}/deg_5/brass"
+        folder = tmp_path / case / "run"
+        folder.mkdir(parents=True)
+        (folder / f"coordinates_brass_deg_5_seed_{seed}_state13.csv").touch()
+        records[case + "/state13"] = dict(status="未評価", note="", labels=[], assessed=[])
+    expected = ["rho_0/seed_15/deg_5/brass/state13"]
+    assert list(scan(tmp_path, 13)) == expected
+    assert pd.read_csv(BytesIO(export(records, []))).case_state.tolist() == expected
+    assert len(records) == 3

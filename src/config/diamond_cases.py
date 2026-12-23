@@ -1,5 +1,6 @@
 """Shared defaults for five-grain orientation, material and merge stages."""
 SEEDS = list(range(1, 51))
+CATALOG_SEEDS = range(1, 16)  # Analysis only; keep model generation independent.
 DEGREES = [5, 15, 25]
 TEXTURES = ['cube', 'goss', 'brass', 'copper', 's']
 SAMPLES_PER_SEED = 1

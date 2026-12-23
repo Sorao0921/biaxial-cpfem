@@ -5,6 +5,7 @@ powershell.exe -NoProfile -Command "$text = [IO.File]::ReadAllText($env:DIAMOND_
 exit /b %errorlevel%
 # PowerShell
 $ErrorActionPreference = 'Stop'
+Add-Type -AssemblyName System.IO.Compression.FileSystem
 $root = Split-Path -LiteralPath $env:DIAMOND_BATCH
 $runs = Get-ChildItem -Path (Join-Path ([WildcardPattern]::Escape($root)) 'seed_*/deg_*/*/run') -Directory
 $log = Join-Path $root 'zip_csv_log.txt'
@@ -15,14 +16,36 @@ foreach ($run in $runs) {
     foreach ($field in 'coordinates', 'bunge_euler', 'shear_strain') {
         $stem = "${field}_$model"
         $zip = Join-Path $root "$stem.zip"
-        if (Test-Path -LiteralPath $zip) { continue }
         $files = @(Get-ChildItem -LiteralPath $run.FullName -Filter "${stem}_state*.csv" -File)
         if (!$files.Count) { continue }
+        if (Test-Path -LiteralPath $zip) {
+            $archive = $null
+            try {
+                $archive = [IO.Compression.ZipFile]::OpenRead($zip)
+                $matches = $archive.Entries.Count -eq $files.Count
+                foreach ($file in $files) {
+                    $entry = $archive.GetEntry($file.Name)
+                    if ($null -eq $entry -or $entry.Length -ne $file.Length -or $file.LastWriteTimeUtc -gt (Get-Item -LiteralPath $zip).LastWriteTimeUtc) {
+                        $matches = $false
+                        break
+                    }
+                }
+                if ($matches) { continue }
+            } catch {
+                Write-Warning "Existing ZIP could not be verified: $zip"
+            } finally {
+                if ($null -ne $archive) { $archive.Dispose() }
+            }
+        }
         for ($attempt = 1; $attempt -le 3; $attempt++) {
             $tmp = Join-Path $root (([guid]::NewGuid()).ToString() + '.zip')
             try {
                 Compress-Archive -LiteralPath $files.FullName -DestinationPath $tmp -ErrorAction Stop
-                [IO.File]::Move($tmp, $zip)
+                if (Test-Path -LiteralPath $zip) {
+                    [IO.File]::Replace($tmp, $zip, $null)
+                } else {
+                    [IO.File]::Move($tmp, $zip)
+                }
                 Write-Host "Created $zip"
                 break
             } catch {

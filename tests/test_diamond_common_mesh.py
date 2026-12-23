@@ -3,7 +3,7 @@ import numpy as np
 from src.make_model_process.diamond_common_mesh import common_mesh
 from src.make_model_process.diamond_keywordset import blocks, data, nodes_from_text
 from tools.preprocess.make_diamond_square import write_partset
-from tools.superdyna4.diamond_extractprocess.diamond_common import surface_ids
+from tools.superdyna4.diamond_extractprocess.diamond_common import surface_ids, mesh_ids
 
 
 def test_common_mesh(tmp_path):
@@ -29,6 +29,7 @@ def test_common_mesh(tmp_path):
         nodes, elements = surface_ids(seed)
         assert nodes == list(range(7148, 8169))
         assert elements == list(range(6481, 7561))
+        assert mesh_ids(seed)[2] == list(range(1, 7561))
         text = path.read_text()
         assert [data(v) for k, v in blocks(text) if k == "*CONTROL_SOLID"] == [["1"]]
         xyz = nodes_from_text(text)

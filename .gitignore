@@ -2,7 +2,9 @@
 # Keep local files; version only source, documentation, and base configuration.
 /models/
 /outputs_local_backup/
-/outputs
+/outputs/*
+!/outputs/polycrystal_models
+!/outputs/FIX_MODEL_CURVES.bat
 /results/
 /database/
 /tmp/

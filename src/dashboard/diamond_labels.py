@@ -6,9 +6,10 @@ from contextlib import closing
 import numpy as np
 import pandas as pd
 
+from src.config.diamond_cases import CATALOG_SEEDS
 from src.dashboard.diamond_outputs import scan as scan
 
-DEFAULT = ["沈み込み", "隆起", "一様な傾斜", "局所的な谷", "局所的な山", "粒界付近の変形"]
+DEFAULT = ["相対的な陥没", "相対的な突出", "一様な傾斜", "局所的な谷", "局所的な山", "粒界付近の変形"]
 PENDING, HOLD, FLAT, DONE = "未評価", "判定保留", "特徴なし", "分類済み"
 
 
@@ -42,14 +43,22 @@ def save(path, changes):
                        [(k, json.dumps(v, ensure_ascii=False)) for k, v in changes.items()])
 
 
+def split_for_case(key):
+    """Keep every load, texture, spread and state of a seed in one split."""
+    seed = int(key.split("/")[1].removeprefix("seed_"))
+    return ("train", "train", "train", "val", "test")[(seed - 1) % 5]
+
+
 def export(records, classes):
     rows = []
     for key, item in sorted(records.items()):
-        row = dict(case_state=key, status=item["status"], note=item["note"],
+        if int(key.split("/")[1].removeprefix("seed_")) not in CATALOG_SEEDS:
+            continue
+        row = dict(case_state=key, split=split_for_case(key), status=item["status"], note=item["note"],
                    labels=json.dumps(item["labels"], ensure_ascii=False))
         for label in classes:
             if item["status"] in (FLAT, DONE) and label in item["assessed"]:
                 row["label_" + label] = int(label in item["labels"])
         rows.append(row)
-    columns = ["case_state", "status", "note", "labels"] + ["label_" + c for c in classes]
+    columns = ["case_state", "split", "status", "note", "labels"] + ["label_" + c for c in classes]
     return pd.DataFrame(rows, columns=columns, dtype=object).to_csv(index=False).encode("utf-8-sig")

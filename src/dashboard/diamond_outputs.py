@@ -2,6 +2,8 @@
 import re
 from pathlib import Path
 
+from src.config.diamond_cases import CATALOG_SEEDS
+
 FIELDS = {
     "coords": ("coords", "coordinates"),
     "angles": ("angles", "bunge_euler"),
@@ -25,13 +27,24 @@ def directories(root, case, field):
     yield root / case / "run"
 
 
-def coordinate_files(root, case):
+def state_files(root, case, field):
     _, seed, degree, name = Path(case).parts
+    _, prefix = FIELDS[field]
     files = {}
-    for folder in directories(root, case, "coords"):
-        for path in folder.glob(f"coordinates_{name}_{degree}_{seed}_state*.csv"):
-            files.setdefault(path.name, path)
-    return sorted(files.values())
+    for folder in directories(root, case, field):
+        for path in sorted(folder.glob(f"{prefix}_{name}_{degree}_{seed}_state*.csv")):
+            match = re.search(r"_state(\d+)\.csv$", path.name)
+            if match:
+                files.setdefault(int(match[1]), path)
+    return dict(sorted(files.items()))
+
+
+def coordinate_files(root, case):
+    return list(state_files(root, case, "coords").values())
+
+
+def angle_files(root, case):
+    return state_files(root, case, "angles")
 
 
 def scan(root, state):
@@ -44,6 +57,8 @@ def scan(root, state):
             if not parts:
                 continue
             seed, degree, name = parts
+            if int(seed) not in CATALOG_SEEDS:
+                continue
             rho = path.relative_to(root).parts[0].removeprefix("diamond_").removesuffix("_coords")
             case = f"{rho}/seed_{seed}/{degree}/{name}"
             if path.parent not in directories(root, case, "coords"):

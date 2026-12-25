@@ -1,10 +1,11 @@
 """Shared extraction routines for the diamond mesh."""
+
 import csv
 import math
 import re
 import subprocess
-from pathlib import Path
 from functools import lru_cache
+from pathlib import Path
 from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parent
@@ -107,7 +108,9 @@ def read_surface(path, coordinates, ids):
                 continue
             if ident in ids:
                 columns = parts[1:4] if coordinates else parts[1:2]
-                value = tuple(float(x.replace("D", "E").replace("d", "e")) for x in columns)
+                value = tuple(
+                    float(x.replace("D", "E").replace("d", "e")) for x in columns
+                )
                 if not all(math.isfinite(v) for v in value):
                     raise ValueError(f"{path}: non-finite value for ID {int(ident)}")
                 values[int(ident)] = value
@@ -147,7 +150,9 @@ def extract(plot, state, field):
             commands.append(f'output "{path}" {state} {options}')
         cfile = work / "extract.cfile"
         cfile.write_text("\n".join(commands + ["exit", ""]), encoding="utf-8")
-        subprocess.run([str(LSPREPOST), f"c={cfile}", "-nographics"], cwd=work, check=True)
+        subprocess.run(
+            [str(LSPREPOST), f"c={cfile}", "-nographics"], cwd=work, check=True
+        )
         tables = [read_surface(path, not components, ids) for path in paths]
         staged = work / output.name
         with staged.open("w", encoding="utf-8", newline="") as target:

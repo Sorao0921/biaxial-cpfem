@@ -13,18 +13,26 @@ DEFAULT = ["相対的な陥没", "相対的な突出", "一様な傾斜", "局�
 PENDING, HOLD, FLAT, DONE = "未評価", "判定保留", "特徴なし", "分類済み"
 
 
-def surface(source):
+def surface(source, *, absolute=False):
     if isinstance(source, int):
         i = source
         x, y = np.meshgrid(*[np.linspace(-1, 1, 31)] * 2)
         z = (i % 3 - 1)*.5*x + .08*y
         z += (-1)**i * (.25 + .14*(i % 4)) * np.exp(-9*((x-.3*np.sin(i))**2+y*y))
-        return x.ravel(), y.ravel(), (z-z.mean()).ravel()
+        return x.ravel(), y.ravel(), (z + 7 if absolute else z-z.mean()).ravel()
     xyz = np.loadtxt(source, delimiter=",", ndmin=2)
     if xyz.shape[1] != 3 or len(xyz) < 3 or not np.isfinite(xyz).all():
         raise ValueError("上面座標には有限な x,y,z の3列が必要です")
     x, y, z = xyz.T
-    return x, y, (z-z.mean())*1000
+    return x, y, (z if absolute else z-z.mean())*1000
+
+
+def height_limits(z):
+    lower, upper = np.percentile(z, [5, 100])
+    # Flat surfaces still need strictly increasing contour levels.
+    if upper - lower < 1e-10:
+        return float(upper - 0.005), float(upper + 0.005)
+    return float(lower), float(upper)
 
 
 def read_db(path):

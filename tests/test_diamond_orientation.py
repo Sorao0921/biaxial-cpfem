@@ -74,3 +74,43 @@ def test_full_and_surface_angles(tmp_path):
     assert list(surface_states) == [1, 2, 3]
     assert all_states[3].metrics.element_count.tolist() == [3]
     assert surface_states[3].metrics.element_count.tolist() == [2]
+
+
+def test_detail_prefers_cases_with_angle_data(tmp_path, monkeypatch):
+    import sqlite3
+    from pathlib import Path
+    from streamlit.testing.v1 import AppTest
+    from tools.UI import diamond_detail
+
+    catalog = tmp_path / "catalog.db"
+    stem = "seed_1/deg_5/brass"
+    with sqlite3.connect(catalog) as conn:
+        conn.execute("CREATE TABLE models(rho REAL, seed INTEGER, degree REAL, name TEXT, stem TEXT)")
+        conn.executemany("INSERT INTO models VALUES (?, 1, 5, 'brass', ?)", [(-.5, stem), (0, stem)])
+        conn.execute("CREATE TABLE grains(stem TEXT, grain INTEGER, variant TEXT, phi1 REAL, Phi REAL, phi2 REAL)")
+        conn.execute("INSERT INTO grains VALUES (?, 1, 'base', .5, .6, .7)", (stem,))
+    models = tmp_path / "models"
+    outputs = tmp_path / "outputs"
+    for rho in ("rho_-0.5", "rho_0"):
+        deck = models / rho / (stem + ".k")
+        deck.parent.mkdir(parents=True)
+        deck.write_text("*NODE\n1 0 0 0\n2 1 0 0\n3 1 1 0\n4 0 1 0\n"
+                        "5 0 0 1\n6 1 0 1\n7 1 1 1\n8 0 1 1\n"
+                        "*ELEMENT_SOLID\n1 1 1 2 3 4 5 6 7 8\n*END\n")
+    raw = outputs / "rho_0/rho_0_seed1/angles/rawdata/bunge_euler_brass_deg_5_seed_1"
+    raw.mkdir(parents=True)
+    (raw / "bunge_euler_brass_deg_5_seed_1_state02.csv").write_text(
+        "element_id,phi1,Phi,phi2\n1,.51,.6,.7\n")
+    monkeypatch.setattr(diamond_detail, "DB", catalog)
+    monkeypatch.setattr(diamond_detail, "OUTPUT_DIR", models)
+    monkeypatch.setattr(diamond_detail, "DIAMOND_OUTPUTS_DIR", outputs)
+    app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "tools/UI/diamond.py"), default_timeout=30)
+    app.session_state["diamond_view"] = "ケース詳細"
+    app.run()
+    assert not app.exception
+    assert app.selectbox(key="detail_case").value == "rho_0/" + stem
+    assert len(app.selectbox(key="detail_case").options) == 1
+    assert app.select_slider(key="detail_state").value == 2
+    app.checkbox(key="detail_show_all").check().run()
+    assert not app.exception
+    assert len(app.selectbox(key="detail_case").options) == 2

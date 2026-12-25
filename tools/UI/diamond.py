@@ -16,6 +16,7 @@ from src.dashboard.diamond_labels import (
     HOLD,
     PENDING,
     export,
+    height_limits,
     read_db,
     save,
     scan,
@@ -23,6 +24,7 @@ from src.dashboard.diamond_labels import (
     surface,
 )
 from src.dashboard.diamond_surface import grain_edges, top_mesh
+from src.dashboard.diamond_outputs import angle_files
 
 BANDS = 25
 DB = DATABASE_DIR / "theme1" / "diamond_labels.sqlite"
@@ -41,11 +43,10 @@ def boundaries(deck, modified):
 
 
 @st.cache_data(max_entries=512)
-def render(source, modified, limit, edges=None, count=None, percentile=97):
-    x, y, z = surface(source)
-    if limit is None:
-        limit = max(0.001, float(np.percentile(np.abs(z), percentile)))
-    clipped = float(np.mean(np.abs(z) > limit) * 100)
+def render(source, modified, limit, edges=None, count=None):
+    x, y, z = surface(source, absolute=True)
+    lower, upper = height_limits(z) if limit is None else limit
+    clipped = float(np.mean((z < lower) | (z > upper)) * 100)
     fig = Figure(figsize=(3.6, 3.25), dpi=200, layout="constrained")
     FigureCanvasAgg(fig)
     ax = fig.subplots()
@@ -53,7 +54,7 @@ def render(source, modified, limit, edges=None, count=None, percentile=97):
     cmap = LinearSegmentedColormap.from_list(
         "fringe", ["blue", "cyan", "lime", "yellow", "red"], N=BANDS
     )
-    levels = np.linspace(-limit, limit, cmap.N + 1)
+    levels = np.linspace(lower, upper, cmap.N + 1)
     plot = ax.tricontourf(x, y, z, levels=levels, cmap=cmap, extend="both")
     missing = edges is not None and count != len(x)
     if edges is not None and not missing:
@@ -69,18 +70,18 @@ def render(source, modified, limit, edges=None, count=None, percentile=97):
         plot,
         ax=ax,
         shrink=0.90,
-        ticks=np.linspace(-limit, limit, 11),
+        ticks=np.linspace(lower, upper, 11),
         drawedges=True,
         extendrect=True,
         extendfrac=0,
-        format="%.3g",
+        format="%.4f" if upper - lower < 0.1 else "%.3f",
     )
     bar.ax.set_title("µm", fontsize=9)
     bar.ax.tick_params(labelsize=8, length=2)
     bar.dividers.set_linewidth(0.35)
     buf = BytesIO()
     fig.savefig(buf, format="png")
-    return buf.getvalue(), float(z.min()), float(z.max()), missing, limit, clipped
+    return buf.getvalue(), float(z.min()), float(z.max()), missing, (lower, upper), clipped
 
 
 @st.cache_data(show_spinner="全ケースの高さ分布を集計中…")
@@ -88,16 +89,12 @@ def scale_stats(sources):
     values = []
     for source in sources:
         try:
-            values.append(np.abs(surface(source)[2]))
+            values.append(surface(source, absolute=True)[2])
         except (ValueError, OSError):
             continue
     if not values:
-        return 0.5, 0
-    heights = np.concatenate(values)
-    bound = max(0.001, float(np.percentile(heights, 97)))
-    step = 0.5 * 10 ** np.floor(np.log10(bound))
-    limit = round(round(bound / step) * step, 6)
-    return limit, float(np.mean(heights > limit) * 100)
+        raise ValueError("有効な上面座標がありません")
+    return height_limits(np.concatenate(values))
 
 
 def update_review(k, field, classes, records, trial):
@@ -153,6 +150,7 @@ def review_widgets(key, classes, records, trial=False):
 def open_case(key):
     case, state = key.rsplit("/", 1)
     st.session_state.detail_case = case
+    st.session_state.detail_show_all = not bool(angle_files(DIAMOND_OUTPUTS_DIR, case))
     st.session_state.detail_state = int(state[5:])
     st.session_state.diamond_view = "ケース詳細"
 
@@ -217,7 +215,7 @@ def show_labels():
 
     st.title("表面マップの目視分類")
     st.caption(
-        f"上面の高さ − 同じ面の節点平均（µm）　低い側から 青 → 水色 → 緑 → 黄 → 赤（{BANDS}段階）　右が +X、上が +Y"
+        f"上面の絶対高さ Z（µm）　低い側から 青 → 水色 → 緑 → 黄 → 赤（{BANDS}段階）　右が +X、上が +Y"
     )
     st.caption(
         "陥没・突出はGrain 1内部と粒界外側の平均高さの差で判定します。初期位置からの上下移動は示しません。"
@@ -294,23 +292,23 @@ def show_labels():
     scale = sb.radio(
         "コンターの表示範囲", ["ケース別・自動", "State共通・自動", "共通・手動"]
     )
-    percentile = 97
-    if scale == "ケース別・自動":
-        limit = None
-        percentile = sb.slider("高さの絶対値のパーセンタイル", 90, 100, 97)
-        sb.caption(
-            "各マップの平均高さをゼロに固定。範囲外は両端の色で表示します。最大値まで含める場合は100を選択してください。"
-        )
-    elif scale == "State共通・自動":
-        limit, clipped = scale_stats(sources)
-        sb.caption(
-            f"全ケース共通 ±{limit:g} µm（1段 {2 * limit / BANDS:g} µm）"
-            f"　範囲外の節点 {clipped:.1f}% は両端の色で表示"
-        )
+    limit = None
+    if scale == "共通・手動":
+        lower = sb.number_input("下限 Z (µm)", value=6.0, step=0.05, format="%.4f")
+        upper = sb.number_input("上限 Z (µm)", value=7.0, step=0.05, format="%.4f")
+        if lower >= upper:
+            sb.error("上限を下限より大きくしてください。")
+            st.stop()
+        limit = lower, upper
     else:
-        limit = sb.number_input(
-            "共通カラースケール ± µm", 0.001, value=0.5, step=0.05, format="%.3f"
-        )
+        sb.caption("絶対高さZの下位5%を表示範囲から除外し、下限未満は青で表示。上限は最大値です。")
+        if scale == "State共通・自動":
+            try:
+                limit = scale_stats(sources)
+            except ValueError as error:
+                st.error(str(error))
+                st.stop()
+            sb.caption(f"全ケース共通 {limit[0]:.4f} ～ {limit[1]:.4f} µm")
     show_edges = sb.checkbox("粒界を表示", value=True) if not trial else False
     cols = sb.slider("列数", 2, 6, 4)
     size = sb.selectbox("1ページの表示数", [12, 24, 48, 96, "全件"])
@@ -355,7 +353,6 @@ def show_labels():
                     limit,
                     edges,
                     count if edges is not None else None,
-                    percentile,
                 )
             except (OSError, ValueError, RuntimeError) as exc:
                 st.error(f"読込不可　{exc}")
@@ -363,8 +360,8 @@ def show_labels():
             if missing:
                 st.caption("節点数が一致しないため粒界なし")
             st.image(img, width="stretch")
-            st.caption(f"表示 ±{bound:.3g} µm ｜ 範囲外 {saturated:.1f}%")
-            st.caption(f"節点高さ {lo:+.3f} ～ {hi:+.3f} µm")
+            st.caption(f"表示 {bound[0]:.4f} ～ {bound[1]:.4f} µm ｜ 範囲外 {saturated:.1f}%")
+            st.caption(f"節点高さ {lo:.4f} ～ {hi:.4f} µm")
             st.download_button(
                 "PNGを保存",
                 img,

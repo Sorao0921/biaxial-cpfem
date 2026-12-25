@@ -74,14 +74,30 @@ def show_detail(label_db, render_surface, boundaries, review_widgets):
         if not cases:
             st.info("初期方位カタログにケースがありません。")
             return
-        if st.session_state.get("detail_case") not in cases:
-            requested = st.session_state.get("detail_case")
-            if requested:
+        # The initial-orientation catalog includes models not yet simulated.
+        # Prefer cases with local result CSVs instead of selecting an uncomputed
+        # load ratio merely because it sorts first.
+        angle_cases = {case: angle_files(DIAMOND_OUTPUTS_DIR, case) for case in cases}
+        ready = [case for case in cases if angle_cases[case]]
+        st.sidebar.caption(f"角度CSVあり：{len(ready)} / {len(cases)} ケース")
+        show_all = st.sidebar.checkbox(
+            "角度CSVのないケースも表示", value=not ready, key="detail_show_all",
+            disabled=not ready,
+        )
+        options = cases if show_all or not ready else ready
+        requested = st.session_state.get("detail_case")
+        if requested not in options:
+            if requested and requested not in cases:
                 st.warning(
                     f"{requested} は初期方位カタログにありません。必要に応じてカタログを更新してください。"
                 )
-            st.session_state.detail_case = cases[0]
-        case = st.sidebar.selectbox("解析ケース", cases, key="detail_case")
+            elif requested and requested not in ready:
+                st.caption("選択されていたケースに角度CSVがないため、取得済みケースに切り替えました。")
+            st.session_state.detail_case = options[0]
+        case = st.sidebar.selectbox(
+            "解析ケース", options, key="detail_case",
+            format_func=lambda case: case if angle_cases[case] else f"{case}（角度CSVなし）",
+        )
         model = models[models.case == case].iloc[0]
         grains = pd.read_sql_query(
             "SELECT grain, variant, phi1, Phi, phi2 FROM grains WHERE stem=? ORDER BY grain",
@@ -117,9 +133,14 @@ def show_detail(label_db, render_surface, boundaries, review_widgets):
         st.dataframe(display, hide_index=True)
         return
     if section == "極点図・GR/GOS":
-        files = angle_files(DIAMOND_OUTPUTS_DIR, case)
+        files = angle_cases[case]
         if not files:
-            st.info("角度CSVが未検出です。初期方位のみ表示します。")
+            st.info(f"{case} の角度CSVが未検出です。初期方位のみ表示します。")
+            from src.dashboard.diamond_outputs import directories
+            with st.expander("角度CSVの検索先"):
+                for folder in directories(DIAMOND_OUTPUTS_DIR, case, "angles"):
+                    st.code(str(folder))
+                st.caption("ZIPの場合はCSVを展開してから再表示してください。")
         try:
             latest = files[max(files)] if files else None
             full_available = has_full_elements(
@@ -128,7 +149,7 @@ def show_detail(label_db, render_surface, boundaries, review_widgets):
             scope = st.radio("GR/GOSの評価範囲", ["全要素", "上面要素"],
                              index=0 if full_available else 1, horizontal=True)
             top_only = scope == "上面要素"
-            if not full_available:
+            if files and not full_available:
                 st.info("最新Stateに全要素の角度CSVがありません。旧CSVは上面要素モードで評価できます。")
             history, warnings = load_history(
                 deck,
@@ -199,7 +220,7 @@ def show_detail(label_db, render_surface, boundaries, review_widgets):
                         count,
                     )
                     st.image(image, width="stretch")
-                    st.caption(f"高さ ±{bound:.3g} µm ｜ 範囲外 {saturated:.1f}%")
+                    st.caption(f"絶対高さ Z　{bound[0]:.4f} ～ {bound[1]:.4f} µm ｜ 範囲外 {saturated:.1f}%")
                     if missing:
                         st.caption("節点数が一致しないため粒界なし")
                 except (OSError, ValueError, RuntimeError, IndexError) as exc:

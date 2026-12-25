@@ -132,3 +132,14 @@ def test_catalog_seed_cutoff(tmp_path):
     assert list(scan(tmp_path, 13)) == expected
     assert pd.read_csv(BytesIO(export(records, []))).case_state.tolist() == expected
     assert len(records) == 3
+
+
+def test_absolute_height_scale(tmp_path):
+    from src.dashboard.diamond_labels import height_limits
+    csv = tmp_path / "surface.csv"
+    csv.write_text("".join(f"{i},0,{(6+i/100)/1000}\n" for i in range(101)))
+    z = surface(csv, absolute=True)[2]
+    assert z[0] == 6
+    assert height_limits(z) == (6.05, 7.0)
+    lo, hi = height_limits([7.0]*10)
+    assert lo < 7 < hi
